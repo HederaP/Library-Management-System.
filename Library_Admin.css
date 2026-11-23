@@ -1,0 +1,103 @@
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-color: #faf7f8;
+}
+
+header {
+    background-color: lightpink;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+main {
+    padding: 30px;
+}
+
+nav {
+    display: flex;
+    gap: 15px;
+    margin: 25px 0;
+}
+
+button {
+    background-color: white;
+    color: black;
+    padding: 12px 20px;
+    border: 2px solid deeppink;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: deeppink;
+    color: white;
+}
+
+#searchBar {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+}
+
+.table-container {
+    overflow: auto;
+    max-height: 600px;
+    background-color: white;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+th {
+    background-color: lightpink;
+    position: sticky;
+    top: 0;
+}
+
+tr:hover {
+    background-color: #ffe4ec;
+}
+
+
+.search-container {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+#searchColumn {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    min-width: 180px;
+}
+
+#searchValue {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+#searchButton,
+#resetButton {
+    padding: 12px 20px;
+}

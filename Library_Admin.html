@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Admin</title>
+    <link rel="stylesheet" href="Library_Admin.css">
+</head>
+
+<body>
+    <header>
+        <h1>Library Admin Dashboard</h1>
+        <button type="button" onclick="window.location.href='Library_dashboard.html'">
+            User View
+        </button>
+    </header>
+
+    <main>
+        <h2>Management of the Library</h2>
+
+        <nav>
+            <button onclick="loadTable('Books.csv')">
+                Books Product
+            </button>
+            <button onclick="loadTable('Customers.csv')">
+                Customers
+            </button>
+            <button onclick="loadTable('Orders.csv')">
+                Orders
+            </button>
+            
+        </nav>
+
+        <h2 id="tableTitle">Book Database</h2>
+
+        <p>Total Records: <span id="totalRecords">0</span></p>
+
+        <!-- <input type="search" id="searchBar"
+            placeholder="Search records..."> -->
+        
+        <div class="search-container">
+
+            <label for="searchColumn">Search by:</label>
+
+            <select id="searchColumn">
+                <option value="">Select a column</option>
+            </select>
+
+            <input type="text"
+                id="searchValue"
+                placeholder="Enter search value...">
+
+            <button type="button" id="searchButton">
+                Search
+            </button>
+
+            <button type="button" id="resetButton">
+                Reset
+            </button>
+
+        </div>
+
+
+        <h3>Book Database</h3>
+
+        <div class="table-container">
+            <table id="bookTable">
+                <thead id="tableHead"></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.5.3/papaparse.min.js"></script>
+    <script src="Library_Admin.js"></script>
+</body> 
+</html>

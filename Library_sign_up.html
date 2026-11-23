@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign Up Form</title>
+</head>
+
+<body>
+    <h2>Sign Up Form</h2>
+    <form id="signupForm">
+        <div>
+            <img src="image.png" alt="Avatar">
+        </div>
+
+    <div>
+        <label for="Name">Name</label>
+        <input type="text" id="Name" placeholder="Enter Name" name="Name" required>
+
+        <label for="Surname">Surname</label>
+        <input type="text" id="Surname" placeholder="Enter Surname" name="Surname" required>
+
+        <label for="Username">Username</label>
+        <input type="text" id="Username" placeholder="Enter a name to call you!" name="Username" required>
+
+        <label for="YearOfBirth">Year of Birth</label>
+        <input type="number" id="YearOfBirth" placeholder="Enter Year of Birth" name="YearOfBirth" required>
+
+        <label for="Email">Email</label>
+        <input type="email" id="Email" placeholder="Enter Email" name="Email" required>
+
+        <label for="psw">Password</label>
+        <input type="password" id="psw" placeholder="Create Password" name="psw" required>
+
+        <button type="submit">Sign Up</button>
+
+        <label>
+            <input type="checkbox" checked name ="remember"> Remember me
+        </label>
+    </div>
+
+    <div>
+            <button type="reset">Cancel</button>
+            <span>Forgot <a href="#">password?</a></span>
+    </div>
+    </form>
+    <script src="Library_sign_up.js"></script>
+</body>
+</html>

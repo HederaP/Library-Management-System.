@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login Form</title>
+</head>
+
+<body>
+    <h2>Login Form</h2>
+    <form id="loginForm">
+        <div>
+            <img src="image.png" alt="Avatar">
+        </div>
+
+        <div>
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Enter Username" name="username" required>
+
+            <label for="psw">Password</label>
+            <input type="password" id="psw" placeholder="Enter Password" name="psw" required>
+
+            <button type="submit">Log in</button>
+        
+            <label>
+                <input type="checkbox" checked name ="remember"> Remember me
+            </label>
+        </div>
+
+        <div>
+            <button type="reset">Cancel</button>
+            <span>Forgot <a href="#">password?</a></span>
+        </div>
+
+    </form>
+    
+    <div>
+        <h3>Don't have an account?</h3>
+        <button onclick="window.location.href='Library_sign_up.html'">Sign Up</button>
+    </div>
+
+    <script src="Library_registerS.js"></script>
+</body>
+</html>

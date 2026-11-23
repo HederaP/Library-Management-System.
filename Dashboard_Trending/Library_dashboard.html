@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Library Dashboard</title>
+    <link rel="stylesheet" href="Library_dashboard.css">
+</head>
+<body>
+    <header>
+        <h1>Library</h1>
+
+        <button type="button" id="profileBtn"
+            My Profile
+        </button>
+    </header>
+
+    <main>
+        <div class="search-container">
+            <input type = "search" id="searchbar"
+                placeholder="Search for books, authors, or genres...">
+        </div>
+
+        <nav>
+            <button type="button" id="trendingBtn">Trending</button>
+            <button type="button" id="newArrivalsBtn">New Arrivals</button>
+            <button type="button" id="GenresBtn">Genres</button>
+            <button type="button" id="myBooksBtn">My Books</button>
+        </nav>
+
+        <section id="content">
+            <h2>Trending Books</h2>
+            <div id="bookList"></div>
+        </section>
+    </main>
+
+    <script src="Library_dashboard.js"></script>
+    
+</body>
+</html>
+</html>
