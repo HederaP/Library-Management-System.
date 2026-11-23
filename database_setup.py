@@ -1,5 +1,6 @@
 from sqlalchemy import create_engine, Column, Integer, String, Float, Date, ForeignKey, true
 from sqlalchemy.orm import declarative_base, relationship
+from sqlalchemy import Boolean
 
 Base = declarative_base()
 
@@ -39,6 +40,18 @@ class Order(Base):
     Order_Date = Column(Date, nullable=False)
     Quantity = Column(Integer, nullable=False)
     Total_Amount = Column(Float, nullable=False)
+
+class user_account(Base):
+    __tablename__ = "user_accounts"
+
+    User_ID = Column(Integer, primary_key=True)
+
+    Costumer_ID = Column(Integer, ForeignKey("customers.Customer_ID"), nullable=True, unique=True)
+
+    Username = Column(String(50), unique=True, nullable=False)
+    Password = Column(String(255), nullable=False)
+    Email = Column(String(30), unique=True, nullable=False)
+    Is_Admin = Column(Boolean, nullable=False, default=False)
 
 Base.metadata.create_all(engine)
 
