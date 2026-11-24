@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request, session
+from flask import Flask, jsonify, request, session, send_from_directory, redirect
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from werkzeug.security import check_password_hash
@@ -152,6 +152,73 @@ def logout():
     session.clear()
 
     return jsonify({"message":"Logout, success!"})
+
+#***
+
+#The Login page
+
+@app.route("/login")
+def login_page():
+    return send_from_directory(app.root_path, "Library_register.html")
+
+#Login JS
+
+@app.route("/Library_register.js")
+def login_script():
+    return send_from_directory(app.root_path, "Library_register.js")
+
+#Admin dashboard
+
+@app.route("/admin")
+def admin_page():
+
+    if not admin_required():
+        return redirect("/login")
+
+    return send_from_directory("Admin", "Library_Admin.html")
+
+#Regular dashboard
+
+@app.route("/dashboard")
+def dashboard_page():
+
+    if session.get("user_id") is None:
+        return redirect("/login")
+    
+    return send_from_directory(
+        "Dashboard_Trending",
+        "Library_dashboard.html"
+    )
+
+#CSS
+@app.route("/Library_Admin.css")
+def admin_css():
+    return send_from_directory("Admin", "Library_Admin.css")
+
+
+@app.route("/Library_Admin.js")
+def admin_js():
+
+    if not admin_required():
+        return jsonify({"message": "Access denied"}), 403
+
+    return send_from_directory("Admin", "Library_Admin.js")
+
+
+@app.route("/Library_dashboard.css")
+def dashboard_css():
+    return send_from_directory(
+        "Dashboard_Trending",
+        "Library_dashboard.css"
+    )
+
+
+@app.route("/Library_dashboard.js")
+def dashboard_js():
+    return send_from_directory(
+        "Dashboard_Trending",
+        "Library_dashboard.js"
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)
