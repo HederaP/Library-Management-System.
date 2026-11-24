@@ -1,10 +1,13 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request, session
 from sqlalchemy.orm import Session
 from sqlalchemy import select
+from werkzeug.security import check_password_hash
 
-from database_setup import engine, Customer, Book, Order
+from database_setup import engine, Customer, Book, Order, user_account
+import os
 
 app = Flask(__name__)
+app.secret_key = os.environ["SECRET_KEY"]
 
 @app.route("/")
 def home():
@@ -12,6 +15,10 @@ def home():
 
 @app.route("/api/customers", methods =["GET"])
 def get_customers():
+
+#Restricts user/guest to look at list of customers
+    if not admin_required():
+        return jsonify({"message": "Access denied"}), 403
 
     with Session(engine) as session:
         customers = session.scalars(select(Customer)).all()
@@ -43,7 +50,7 @@ def get_books():
                 "Title": book.Title,
                 "Author": book.Author,
                 "Genre": book.Genre,
-                "Pubished_Year": book.Published_Year,
+                "Published_Year": book.Published_Year,
                 "Price": book.Price,
                 "Stock": book.Stock
             })
@@ -52,6 +59,10 @@ def get_books():
 
 @app.route("/api/orders", methods = ["GET"])
 def get_orders():
+
+    #Restricts users/guests to look at list of Orders
+    if not admin_required():
+        return jsonify({"message": "Access denied"}), 403
 
     with Session(engine) as session:
         orders = session.scalars(select(Order)).all()
@@ -69,6 +80,78 @@ def get_orders():
             })
 
         return jsonify(result)
+
+#The login endpoint
+
+@app.route("/api/login", methods=["POST"])
+def login():
+
+    data = request.get_json(silent=True) or {}
+
+    username = data.get("username", "")
+    password = data.get("password", "")
+
+    if not username or not password:
+        return jsonify({"message": "All fields are required"})
+
+    with Session(engine) as db_session:
+
+        account = db_session.scalar(
+            select(user_account).where(
+                user_account.Username == username
+            )
+        )
+
+        if account is None:
+            return jsonify({
+                "message": "Invalid username or password"
+            }), 401
+
+        if not check_password_hash(account.Password_Hash, password):
+            return jsonify({
+                "message":"Invalid username or password"
+            }), 401
+
+        session.clear()
+        session["user_id"] = account.User_ID
+
+        if account.Is_Admin:
+            return jsonify({
+                "message": "Admin login sucessful",
+                "is_admin": True
+            })
+
+        else:
+            return jsonify({
+                "message": "User login successful",
+                "is_admin": False
+            })
+
+#Permission function, Only Admin can see all three.
+
+def admin_required():
+
+    user_id = session.get("user_id")
+
+    if user_id is None:
+        return False
+
+    with Session(engine) as db_session:
+
+        account = db_session.get(user_account, user_id)
+
+        if account is None:
+            return False
+
+        return account.Is_Admin
+
+#The logout endpoint
+@app.route("/api/logout", methods=["POST"])
+def logout():
+
+    session.clear()
+
+    return jsonify({"message":"Logout, success!"})
 
 if __name__ == "__main__":
     app.run(debug=True)
