@@ -12,7 +12,7 @@ class Customer(Base):
 #Customer_ID,Name,Email,Phone,City,Country
     Customer_ID = Column(Integer, primary_key=True)
     Name = Column(String(50), nullable=False)
-    Email = Column(String(50), unique=True, nullable=False)
+    Email = Column(String(255), unique=True, nullable=False)
     Phone = Column(String(20), nullable=False)
     City = Column(String(50))
     Country = Column(String(50))
@@ -46,10 +46,15 @@ class user_account(Base):
 
     User_ID = Column(Integer, primary_key=True)
 
-    Costumer_ID = Column(Integer, ForeignKey("customers.Customer_ID"), nullable=True, unique=True)
+    Customer_ID = Column(
+        Integer,
+        ForeignKey("customers.Customer_ID"),
+        nullable=True,
+        unique=True
+    )
 
     Username = Column(String(50), unique=True, nullable=False)
-    Password = Column(String(255), nullable=False)
+    Password_Hash = Column(String(255), nullable=False)
     Email = Column(String(30), unique=True, nullable=False)
     Is_Admin = Column(Boolean, nullable=False, default=False)
 
