@@ -2,11 +2,18 @@
 let allData = [];
 let columns = [];
 
+const apiEndpoints = {
+    "Books.csv": "/api/books",
+    "Customers.csv": "/api/customers",
+    "Orders.csv": "/api/orders"
+};
+
 const searchColumn = document.getElementById("searchColumn");
 const searchValue = document.getElementById("searchValue");
 
-// Load CSV when a dataset button is clicked
-function loadTable(filename) {
+
+ // Load records from the database
+async function loadTable(filename) {
 
     let title = filename.replace(".csv", "");
 
@@ -18,39 +25,49 @@ function loadTable(filename) {
     document.getElementById("totalRecords").textContent = "Loading...";
 
     searchValue.value = "";
+    searchValue.type = "text";
     searchColumn.innerHTML = "";
 
-    // Read CSV from Datasets folder
-    Papa.parse("Datasets/" + filename, {
-        download: true,
-        header: true,
-        skipEmptyLines: true,
+    try {
 
-        complete: function(results) {
-            allData = results.data;
-            columns = results.meta.fields || [];
+        const response = await fetch(apiEndpoints[filename]);
 
-            document.getElementById("totalRecords").textContent =
-                allData.length;
-
-            // Create dropdown options
-            createColumnOptions();
-
-            // Show all records
-            displayTable(allData);
-        },
-
-        error: function(error) {
-            console.error("CSV error:", error);
-            allData = [];
-            columns = [];
-            searchColumn.innerHTML = "";
-            document.getElementById("totalRecords").textContent = "0";
-            displayTable([]);
-            alert("Error loading " + filename);
+        if (!response.ok) {
+            throw new Error("HTTP error: " + response.status);
         }
-    });
+
+        allData = await response.json();
+
+        columns = allData.length > 0
+            ? Object.keys(allData[0])
+            : [];
+
+        document.getElementById("totalRecords").textContent =
+            allData.length;
+
+        // Create dropdown options
+        createColumnOptions();
+
+        // Show all records
+        displayTable(allData);
+
+    } catch (error) {
+
+        console.error("API error:", error);
+
+        allData = [];
+        columns = [];
+
+        searchColumn.innerHTML = "";
+
+        document.getElementById("totalRecords").textContent = "0";
+
+        displayTable([]);
+
+        alert("Error loading " + filename);
+    }
 }
+
 
 // Create dropdown from CSV columns
 function createColumnOptions() {

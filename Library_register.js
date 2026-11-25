@@ -1,8 +1,12 @@
+console.log("Javascript Loaded");
+
 document.getElementById("loginform").addEventListener("submit", async function(event){
     event.preventDefault();
 
-    let username = document.getElementById("username").value.trim();
-    let password = document.getElementById("password").value;
+    console.log("Form Subitted");
+
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
 
     try{
         const response = await fetch("/api/login",{
@@ -34,7 +38,7 @@ document.getElementById("loginform").addEventListener("submit", async function(e
 
     } catch (error) {
         console.error(error);
-        alert("Unable to connect to the server.");
+        alert("Connection Error");
     }
 });
 

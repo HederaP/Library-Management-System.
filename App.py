@@ -86,7 +86,7 @@ def get_orders():
 @app.route("/api/login", methods=["POST"])
 def login():
 
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True) or request.form
 
     username = data.get("username", "")
     password = data.get("password", "")
