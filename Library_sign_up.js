@@ -1,13 +1,14 @@
-document.getElementById("signupForm").addEventListener("submit", function(event) {
+document.getElementById("signupForm").addEventListener("submit", async function(event) {
     event.preventDefault(); // Prevent the default form submission behavior
 
 // Get the form data
     let name = document.getElementById("Name").value;
-    let surname = document.getElementById("Surname").value;
-    let username = document.getElementById("Username").value;
-    let yearOfBirth = document.getElementById("YearOfBirth").value;
     let email = document.getElementById("Email").value;
     let password = document.getElementById("psw").value;
+    let phone = document.getElementById("Phone").value;
+    let city = document.getElementById("City").value;
+    let country = document.getElementById("Country").value;
+
 
     let users = JSON.parse(localStorage.getItem("users")) || [];
 
@@ -22,19 +23,37 @@ document.getElementById("signupForm").addEventListener("submit", function(event)
         // Create a new user object
         let newUser = {
             name: name,
-            surname: surname,
-            username: username,
-            yearOfBirth: yearOfBirth,
             email: email,
-            password: password
+            password: password,
+            phone: phone,
+            city: city,
+            country: country
         };
 
-        users.push(newUser); // Add the new user to the users array
+        try {
+            const response = await fetch("/api/register", {
+                method: "POST",
+                headers: {
+                    "Content-type": "application/json"
+                },
+                body: JSON.stringify(newUser)
+            });
 
-        localStorage.setItem("users", JSON.stringify(users)); // Save the updated users array to localStorage
+            const data = await response.json();
 
-        alert("Sign-up successful! You can now log in.");
-        window.location.href = "Library_login.html"; // Redirect to the new page
-    }   
+            if (response.ok) {
+                users.push(newUser);
+                localStorage.setItem("users", JSON.stringify(users));
+                alert(data.message || "Sign-up successful! You can now log in.");
+                window.location.href = "/login";
+            } else {
+                alert(data.message || "Registration failed.");
+            }
+        } catch (error) {
+            console.error("Registration error:", error);
+            alert("Unable to connect to the registration service.");
+        }
+    }
+
 
 });

@@ -154,12 +154,21 @@ def logout():
     return jsonify({"message":"Logout, success!"})
 
 #***
-
 #The Login page
-
 @app.route("/login")
 def login_page():
     return send_from_directory(app.root_path, "Library_register.html")
+
+# Sign-up HTML page
+@app.route("/Library_sign_up.html")
+def signup_page():
+    return send_from_directory(app.root_path, "Library_sign_up.html")
+
+
+# Sign-up JavaScript
+@app.route("/Library_sign_up.js")
+def signup_script():
+    return send_from_directory(app.root_path, "Library_sign_up.js")
 
 #Login JS
 

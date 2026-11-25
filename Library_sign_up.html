@@ -8,29 +8,29 @@
 
 <body>
     <h2>Sign Up Form</h2>
-    <form id="signupForm">
+    <form id="signupForm" method ="post" action="/api/register">
         <div>
             <img src="image.png" alt="Avatar">
         </div>
 
     <div>
         <label for="Name">Name</label>
-        <input type="text" id="Name" placeholder="Enter Name" name="Name" required>
-
-        <label for="Surname">Surname</label>
-        <input type="text" id="Surname" placeholder="Enter Surname" name="Surname" required>
-
-        <label for="Username">Username</label>
-        <input type="text" id="Username" placeholder="Enter a name to call you!" name="Username" required>
-
-        <label for="YearOfBirth">Year of Birth</label>
-        <input type="number" id="YearOfBirth" placeholder="Enter Year of Birth" name="YearOfBirth" required>
+        <input type="text" id="Name" placeholder="Enter Name and Surname" name="Name" required>
 
         <label for="Email">Email</label>
         <input type="email" id="Email" placeholder="Enter Email" name="Email" required>
 
         <label for="psw">Password</label>
         <input type="password" id="psw" placeholder="Create Password" name="psw" required>
+
+        <label for="Phone">Phone Number</label>
+        <input type="tel" id="Phone" placeholder="Enter Phone Number" name="Phone" required>
+
+        <label for="City">City</label>
+        <input type="text" id="City" placeholder="Enter City" name="City">
+
+        <label for="Country">Country</label>
+        <input type="text" id="Country" placeholder="Enter Country" name="Country">
 
         <button type="submit">Sign Up</button>
 
@@ -44,6 +44,6 @@
             <span>Forgot <a href="#">password?</a></span>
     </div>
     </form>
-    <script src="Library_sign_up.js"></script>
+    <script src="/Library_sign_up.js"></script>
 </body>
 </html>
