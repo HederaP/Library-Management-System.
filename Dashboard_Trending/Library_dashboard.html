@@ -5,20 +5,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Library Dashboard</title>
-    <link rel="stylesheet" href="Library_dashboard.css">
+    <link rel="stylesheet" href="/Library_dashboard.css">
 </head>
 <body>
     <header>
         <h1>Library</h1>
 
-        <button type="button" id="profileBtn"
+        <button type="button" id="profileBtn">
             My Profile
         </button>
     </header>
 
     <main>
         <div class="search-container">
-            <input type = "search" id="searchbar"
+            <input type = "search" id="searchBar"
                 placeholder="Search for books, authors, or genres...">
         </div>
 
@@ -30,13 +30,15 @@
         </nav>
 
         <section id="content">
-            <h2>Trending Books</h2>
+            <h2 id="sectionTitle">All Books</h2>
+
+            <div id="genreList"></div>
+
             <div id="bookList"></div>
         </section>
     </main>
 
-    <script src="Library_dashboard.js"></script>
+    <script src="/Library_dashboard.js"></script>
     
 </body>
-</html>
 </html>

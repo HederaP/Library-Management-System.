@@ -1,9 +1,15 @@
+
+* {
+    box-sizing: border-box;
+}
+
 body {
     font-family: Arial, sans-serif;
     margin: 0;
     background-color: #e7bbeb;
 }
 
+/* Header */
 header {
     background-color: #e07ebe;
     justify-content: space-between;
@@ -16,10 +22,11 @@ header h1 {
     margin: 0;
 }
 
+/* Buttons */
 button {
     padding: 10px 20px;
     border: none;
-    background-color: #a00893;
+    background-color: #ef04db2b;
     cursor: pointer;
     border-radius: 5px;
 }
@@ -29,10 +36,12 @@ button:hover {
     color: white;
 }
 
+/* Main dashboard */
 main {
     padding: 20px;
 }
 
+/* Search bar */
 .search-container {
     margin-bottom: 20px;
 }
@@ -44,21 +53,72 @@ main {
     border-radius: 5px;
 }
 
+/* Navigation buttons */
 nav {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 20px;
 }
 
+nav button {
+    flex: 1;
+}
+
+/* Genre buttons */
+#genreList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+/* Book grid */
 #bookList {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 20px;
 }
 
+/* Individual book cards */
 .book {
-    background: white;
+    background-color: white;
     border: 1px solid #ddd;
+    border-radius: 12px;
     padding: 20px;
-    border-radius: 8px;
+
+    display: flex;
+    flex-direction: column;
+
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.book:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Book title */
+.book h3 {
+    color: #a00893;
+    font-size: 18px;
+    margin-top: 0;
+}
+
+/* Book information */
+.book p {
+    font-size: 14px;
+    margin: 6px 0;
+}
+
+/* Book availability */
+.available {
+    color: rgb(1, 148, 1);
+    font-weight: bold;
+}
+
+.unavailable {
+    color: red;
+    font-weight: bold;
 }
