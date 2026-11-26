@@ -1,7 +1,8 @@
 from flask import Flask, jsonify, request, session, send_from_directory, redirect
 from sqlalchemy.orm import Session
-from sqlalchemy import select
-from werkzeug.security import check_password_hash
+from sqlalchemy import select, func
+from sqlalchemy.exc import IntegrityError
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from database_setup import engine, Customer, Book, Order, user_account
 import os
@@ -88,11 +89,13 @@ def login():
 
     data = request.get_json(silent=True) or request.form
 
-    username = data.get("username", "")
+    username = data.get("username", "").strip()
     password = data.get("password", "")
 
     if not username or not password:
-        return jsonify({"message": "All fields are required"})
+        return jsonify({
+            "message": "All fields are required"
+        }),400
 
     with Session(engine) as db_session:
 
@@ -101,6 +104,12 @@ def login():
                 user_account.Username == username
             )
         )
+        if account is None:
+            account = db_session.scalar(
+                select(user_account).where(
+                    func.lower(user_account.Email)==username.lower()
+                )
+            )
 
         if account is None:
             return jsonify({
@@ -115,6 +124,15 @@ def login():
         session.clear()
         session["user_id"] = account.User_ID
 
+        #Redirect if the browser submits a normal HTML form
+        if not request.is_json:
+
+            if account.Is_Admin:
+                return redirect("/admin", code=303)
+
+            return redirect("/dashboard", code=303)
+        
+        #Return JSON if JS submits the request
         if account.Is_Admin:
             return jsonify({
                 "message": "Admin login sucessful",
@@ -126,6 +144,98 @@ def login():
                 "message": "User login successful",
                 "is_admin": False
             })
+
+#Add the register end point
+@app.route("/api/register", methods =["POST"])
+def register():
+    data = request.get_json(silent=True) or request.form
+
+    name = data.get("name", "").strip()
+    email = data.get("email", "").strip().lower()
+    password = data.get("password", "")
+    phone = data.get("phone", "").strip()
+    city = data.get("city", "").strip()
+    country = data.get("country", "").strip()
+
+    #all fields must be filled
+    if not name or not email or not password or not phone:
+        return jsonify({
+            "message":"Please, fill all your fields!"
+        }), 400
+
+    #Validate the email
+    if "@" not in email or len(email)>50:
+        return jsonify ({
+            "message": "The email is not correct"
+        }), 400
+
+    #Validate password
+    if len(password)<8:
+        return jsonify({
+            "message": "Password must be at least 8 characters"
+        }), 400
+
+    with Session(engine) as db_session:
+
+        #Check if the account already exist
+        existing_user = db_session.scalar(
+            select(user_account).where(
+                (func.lower(user_account.Email)== email) |
+                (func.lower(user_account.Username)== email)
+            )
+        )
+        if existing_user is not None:
+            return jsonify({
+                "message": "This user already exists."
+            }), 409
+
+        #Check if the customer already exists
+        existing_customer = db_session.scalar(
+            select(Customer).where(
+                func.lower(Customer.Email) == email
+            )
+        )
+        if existing_customer is not None:
+            return  jsonify({
+                "message": "This customer already exists."
+            }), 409
+
+        try:
+
+            new_customer = Customer(
+                Name=name,
+                Email=email,
+                Phone=phone,
+                City=city,
+                Country=country
+            )
+            db_session.add(new_customer)
+            db_session.flush()
+
+            
+            # Create the login account
+            new_account = user_account(
+                Customer_ID=new_customer.Customer_ID,
+                Username=email,
+                Email=email,
+                Password_Hash=generate_password_hash(password),
+                Is_Admin=False
+            )
+
+            db_session.add(new_account)
+            db_session.commit()
+
+            return jsonify({
+                "message": "Sign-up successful! You can now log in."
+            }), 201
+
+        except IntegrityError:
+            db_session.rollback()
+
+            return jsonify({
+                "message": "Account could not be created."
+            }), 409
+
 
 #Permission function, Only Admin can see all three.
 
