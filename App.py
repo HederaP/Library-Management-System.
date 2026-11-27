@@ -339,6 +339,26 @@ def dashboard_js():
         "Library_dashboard.js"
     )
 
+#This part is the My Books page: User going to react to.
+@app.route("/my-books")
+def my_books_page():
+
+    if session.get("user_id") is None:
+        return redirect("/login")
+
+    return send_from_directory(
+        "My_Books",
+        "My_books.html"
+    )
+
+@app.route("/My_Books/<path:filename>")
+def my_books_files(filename):
+
+    return send_from_directory(
+        "My_Books",
+        filename
+    )
+
 if __name__ == "__main__":
     app.run(debug=True)
     

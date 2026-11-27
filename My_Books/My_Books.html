@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>My Books</title>
+
+    <link rel="stylesheet"
+        href="/My_Books/My_Books.css">
+    
+</head>
+
+<body>
+
+    <header>
+        <h1>My Books</h1>
+
+        <button onclick="window.location.href='/dashboard'">
+            Back to Dashboard
+        </button>
+    </header>
+
+    <main>
+
+        <section class="statistics">
+
+            <div class="stat">
+                <h2 id="totalCount">0</h2>
+                <p>Total Books</p>
+            </div>
+
+            <div class="stat">
+                <h2 id="notStartedCount">0</h2>
+                <p>Not Started</p>
+            </div>
+
+            <div class="stat">
+                <h2 id="readingCount">0</h2>
+                <p>Reading it</p>
+            </div>
+
+            <div class="stat">
+                <h2 id="finishedCount">0</h2>
+                <p>Finished</p>
+            </div>
+
+        </section>
+
+        <nav class="filters">
+            <button data-status="All Books">All Books</button>
+            <button data-status="Not Started">Not Started</button>
+            <button data-status="Reading It">Reading It</button>
+            <button data-status="Finished">Finished</button>
+        </nav>
+
+        <section id=""myBookList"></section>
+
+    </main>
+
+    <script src="/My_Books/My_Books.js"></script>
+</body>
+</html>
