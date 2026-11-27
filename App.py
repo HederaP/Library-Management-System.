@@ -359,6 +359,18 @@ def my_books_files(filename):
         filename
     )
 
+#The page with the Book adding
+@app.route("/add-books")
+def add_books_page():
+
+    if session.get("user_id") is None:
+        return redirect("/login")
+
+    return send_from_directory(
+        "My_Books",
+        "Add_Books.html"
+    )
+
 if __name__ == "__main__":
     app.run(debug=True)
     

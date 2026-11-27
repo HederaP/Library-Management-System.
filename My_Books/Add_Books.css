@@ -1,0 +1,79 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-color: #e7bbeb;
+}
+
+header {
+    background-color: #e07ebe;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+main {
+    padding: 20px;
+}
+
+button {
+    padding: 10px 20px;
+    border: none;
+    background-color: #ef04db2b;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+button:hover {
+    background-color: deeppink;
+    color: white;
+}
+
+#searchBar {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.selection-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0;
+}
+
+#saveBooksBtn {
+    background-color: #a00893;
+    color: white;
+}
+
+#bookList {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.book {
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.book h3 {
+    color: #a00893;
+}
+
+.book input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: #a00893;
+    cursor: pointer;
+}
