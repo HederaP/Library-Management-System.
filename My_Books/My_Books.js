@@ -180,6 +180,25 @@ function displayMyBooks() {
 
         });
 
+        // Create Remove Book button
+
+        const removeButton = document.createElement("button");
+
+        removeButton.textContent = "Remove Book";
+
+        removeButton.className = "remove-btn";
+
+        removeButton.addEventListener("click", async function () {
+
+            const confirmed = confirm(
+                "Are you sure you want to remove this book?"
+            );
+
+            if (confirmed) {
+                await deleteMyBook(book.Reading_ID);
+            }
+        });
+
         // Add elements to the card
 
         card.append(
@@ -191,12 +210,13 @@ function displayMyBooks() {
             progressLabel,
             percentage,
             slider,
-            status
+            status,
+            removeButton
         );
 
         bookList.appendChild(card);
-
     });
+    
 
     if (filteredBooks.length === 0) {
 
@@ -206,8 +226,7 @@ function displayMyBooks() {
 }
 
 
-// 5. Save reading progress in SQLite
-
+// Save reading progress in SQLite
 async function updateProgress(readingId, progress) {
 
     try {
@@ -255,9 +274,41 @@ async function updateProgress(readingId, progress) {
         await loadMyBooks();
     }
 }
+//Create the Delete function
 
+async function deleteMyBook(readingId) {
+    
+    try{
+        const response = await fetch(
+            "/api/my-books/" + readingId,
+            {
+                method: "DELETE"
+            }
+        );
 
-// 6. Update reading statistics
+        if (response.ok) {
+            throw new Error("Unable to remove book");
+        }
+
+        myBooks = myBooks.filter(
+            book => book.Reading_ID !== readingId
+        );
+
+        updateStatistics();
+
+        displayMyBooks();
+
+    }catch (error) {
+
+        console.error(error)
+
+        alert("Unable to remove book.");
+
+        await loadMyBooks();
+    }
+}
+
+// Update reading statistics
 
 function updateStatistics() {
 
@@ -282,8 +333,7 @@ function updateStatistics() {
 }
 
 
-// 7. Filter books by reading status
-
+// Filter books by reading status
 document.querySelectorAll("[data-status]")
     .forEach(button => {
 

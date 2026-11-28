@@ -4,7 +4,6 @@ from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 from database_setup import ReadingList
-
 from database_setup import engine, Customer, Book, Order, user_account
 import os
 
@@ -522,6 +521,37 @@ def update_reading_progress(reading_id):
             "Reading_Progress": item.Reading_Progress,
             "Reading_Status": item.Reading_Status
         })
+
+#Deleting records
+@app.route("/api/my-books/<int:reading_id>", methods=["DELETE"])
+def delete_my_book(reading_id):
+    
+    with Session(engine) as db:
+
+        customer = get_current_customer(db)
+
+        if customer is None:
+            return jsonify({
+                "error":"Unauthorized"
+            }), 401
+
+        item = db.query(ReadingList).filter_by(
+            Reading_ID = reading_id,
+            Customer_ID = customer.Customer_ID
+        ).first()
+
+        if item is None:
+            return jsonify({
+                "error": "Book not found"
+            }), 404
+
+        db.delete(item)
+
+        db.commit()
+
+        return jsonify({
+            "message":"Book removed successfully"
+        }), 300
 
 
 if __name__ == "__main__":

@@ -120,3 +120,18 @@ button:hover {
 #addBooksBtn:hover {
     background-color: deeppink;
 }
+
+.remove-btn{
+    background-color: #850f0d;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: ponter;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.remove-btn:hover {
+    background-color: #850f0d;
+}
