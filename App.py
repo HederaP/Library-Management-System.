@@ -3,12 +3,31 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
+from database_setup import ReadingList
 
 from database_setup import engine, Customer, Book, Order, user_account
 import os
 
 app = Flask(__name__)
 app.secret_key = os.environ["SECRET_KEY"]
+
+
+#Create a function that identifies the logged in customers
+
+def get_current_customer(db):
+
+    user_id = session.get("user_id")
+
+    if user_id is None:
+        return None
+
+    account = db.get(user_account, user_id)
+
+    if account is None or account.Is_Admin:
+        return None
+
+    return db.get(Customer, account.Customer_ID)
+
 
 @app.route("/")
 def home():
@@ -370,6 +389,140 @@ def add_books_page():
         "My_Books",
         "Add_Books.html"
     )
+
+#Save the selected Books
+
+@app.route("/api/my-books", methods=["POST"])
+def add_my_books():
+
+    data = request.get_json(silent=True) or {}
+    book_ids = data.get("Book_IDs", [])
+
+    if not isinstance(book_ids, list) or not book_ids:
+        return jsonify({"error": "No books selected"}), 400
+
+    if any(type(book_id) is not int for book_id in book_ids):
+        return jsonify({"error": "Invalid book IDs"}), 400
+
+    with Session(engine) as db:
+
+        customer = get_current_customer(db)
+
+        if customer is None:
+            return jsonify({"error": "Unauthorized"}), 401
+
+        added = 0
+
+        for book_id in set(book_ids):
+
+            book = db.get(Book, book_id)
+
+            if book is None:
+                continue
+
+            existing = db.query(ReadingList).filter_by(
+                Customer_ID=customer.Customer_ID,
+                Book_ID=book_id
+            ).first()
+
+            if existing is None:
+
+                new_book = ReadingList(
+                    Customer_ID=customer.Customer_ID,
+                    Book_ID=book_id,
+                    Reading_Progress=0
+                )
+
+                db.add(new_book)
+                added += 1
+
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            return jsonify({"error": "Unable to save books"}), 409
+
+        return jsonify({
+            "message": "Books saved successfully",
+            "added": added
+        }), 201
+
+#Retrieve users Books:
+
+@app.route("/api/my-books", methods=["GET"])
+def get_my_books():
+
+    with Session(engine) as db:
+
+        customer = get_current_customer(db)
+
+        if customer is None:
+            return jsonify({"error": "Unauthorized"}), 401
+
+        reading_list = db.query(ReadingList).filter_by(
+            Customer_ID=customer.Customer_ID
+        ).all()
+
+        books = []
+
+        for item in reading_list:
+
+            book = db.get(Book, item.Book_ID)
+
+            if book is None:
+                continue
+
+            books.append({
+                "Reading_ID": item.Reading_ID,
+                "Book_ID": book.Book_ID,
+                "Title": book.Title,
+                "Author": book.Author,
+                "Genre": book.Genre,
+                "Published_Year": book.Published_Year,
+                "Price": float(book.Price),
+                "Reading_Progress": item.Reading_Progress,
+                "Reading_Status": item.Reading_Status
+            })
+
+        books.sort(key=lambda book: book["Title"].lower())
+
+        return jsonify(books)
+
+#Create a patch reading endpoint - reading status
+@app.route("/api/my-books/<int:reading_id>", methods=["PATCH"])
+def update_reading_progress(reading_id):
+
+    data = request.get_json(silent=True) or {}
+    progress = data.get("Reading_Progress")
+
+    if type(progress) is not int or not 0 <= progress <= 100:
+        return jsonify({"error": "Invalid progress"}), 400
+
+    with Session(engine) as db:
+
+        customer = get_current_customer(db)
+
+        if customer is None:
+            return jsonify({"error": "Unauthorized"}), 401
+
+        item = db.query(ReadingList).filter_by(
+            Reading_ID=reading_id,
+            Customer_ID=customer.Customer_ID
+        ).first()
+
+        if item is None:
+            return jsonify({"error": "Book not found"}), 404
+
+        item.Reading_Progress = progress
+
+        db.commit()
+
+        return jsonify({
+            "message": "Progress updated",
+            "Reading_Progress": item.Reading_Progress,
+            "Reading_Status": item.Reading_Status
+        })
+
 
 if __name__ == "__main__":
     app.run(debug=True)

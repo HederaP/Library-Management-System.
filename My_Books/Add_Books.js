@@ -1,62 +1,115 @@
+
 let allBooks = [];
 
 const selectedBooks = new Set();
+
+// 1. Load all books from the database
 
 async function loadBooks() {
     try {
         const response = await fetch("/api/books");
 
         if (!response.ok) {
-            throw new Error("Unable to load Books");
+            throw new Error("Unable to load books");
         }
 
         allBooks = await response.json();
 
         allBooks.sort(
-            (a, b) => a.Title.localCompare(b.Title)
+            (a, b) => a.Title.localeCompare(b.Title)
         );
+
         displayBooks(allBooks);
-    
+
     } catch (error) {
         console.error(error);
-        alert("Unable to load books.");
+
+        document.getElementById("bookList").textContent =
+            "Unable to load books.";
     }
 }
 
-function displayBooks(Books) {
-    const booklist = document.getElementById("booklist");
 
-    booklist.innerHTML= "";
+// 2. Display all available books
 
-    Books.forEach(book => {
+function displayBooks(books) {
+
+    const bookList = document.getElementById("bookList");
+
+    bookList.innerHTML = "";
+
+    books.forEach(book => {
 
         const card = document.createElement("div");
         card.className = "book";
 
-        const title= document.createElement("h3");
+        const info = document.createElement("div");
+        info.className = "book-info";
+
+        const title = document.createElement("h3");
         title.textContent = book.Title;
 
-        const author= document.createElement("p");
+        const author = document.createElement("p");
         author.textContent = "Author: " + book.Author;
 
-        const genre = document.createElement("p");
+        const details = document.createElement("div");
+        details.className = "book-details";
+
+        const genre = document.createElement("span");
         genre.textContent = "Genre: " + book.Genre;
 
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
+        const year = document.createElement("span");
+        year.textContent = "Published: " + book.Published_Year;
 
-        checkbox.checked = selectedBooks.has(book.Book_ID);
+        const stock = document.createElement("span");
+        stock.textContent = "Stock: " + book.Stock;
 
-        checkbox.addEventListener("change", function () {
+        stock.className = book.Stock > 0
+            ? "available"
+            : "unavailable";
 
-            selectBook(book.Book_ID, checkbox.checked);
+        const price = document.createElement("span");
+        price.className = "price";
+
+        price.textContent =
+            "Price: €" + Number(book.Price).toFixed(2);
+
+        details.append(genre, year, stock, price);
+
+        info.append(title, author, details);
+
+        const addButton = document.createElement("button");
+
+        addButton.className = "add-btn";
+        addButton.textContent = "+ Add";
+
+        if (selectedBooks.has(book.Book_ID)) {
+
+            card.classList.add("selected");
+            addButton.classList.add("selected");
+            addButton.textContent = "✓ Added";
+        }
+
+        addButton.addEventListener("click", function () {
+
+            toggleBook(book.Book_ID);
+
+            const isSelected =
+                selectedBooks.has(book.Book_ID);
+
+            card.classList.toggle("selected", isSelected);
+
+            addButton.classList.toggle(
+                "selected", isSelected
+            );
+
+            addButton.textContent = isSelected
+                ? "✓ Added"
+                : "+ Add";
 
         });
 
-        const label = document.createElement("label");
-        label.append(checkbox, " Select Book");
-
-        card.append(title, author, genre, label);
+        card.append(info, addButton);
 
         bookList.appendChild(card);
 
@@ -64,18 +117,39 @@ function displayBooks(Books) {
 }
 
 
-function selectBook(bookId, checked) {
+// 3. Select and deselect books
 
-    if (checked) {
-        selectedBooks.add(bookId);
-    } else {
+function toggleBook(bookId) {
+
+    if (selectedBooks.has(bookId)) {
         selectedBooks.delete(bookId);
+    } else {
+        selectedBooks.add(bookId);
     }
 
-    document.getElementById("selectedCount").textContent =
-        selectedBooks.size + " books selected";
+    updateSelectedCount();
 }
 
+
+// 4. Update the selected books counter
+
+function updateSelectedCount() {
+
+    const count = selectedBooks.size;
+
+    document.getElementById("selectedCount").textContent =
+        count + " books selected";
+
+    const getButton = document.getElementById("getBooksBtn");
+
+    getButton.textContent =
+        "Get Selected Books (" + count + ")";
+
+    getButton.disabled = count === 0;
+}
+
+
+// 5. Search books
 
 document.getElementById("searchBar")
     .addEventListener("input", function () {
@@ -84,9 +158,11 @@ document.getElementById("searchBar")
 
         const filteredBooks = allBooks.filter(book =>
 
-            book.Title.toLowerCase().includes(search) ||
+            String(book.Title).toLowerCase().includes(search) ||
 
-            book.Author.toLowerCase().includes(search)
+            String(book.Author).toLowerCase().includes(search) ||
+
+            String(book.Genre).toLowerCase().includes(search)
 
         );
 
@@ -95,11 +171,12 @@ document.getElementById("searchBar")
     });
 
 
-document.getElementById("saveBooksBtn")
+// 6. Save selected books to the user's reading list
+
+document.getElementById("getBooksBtn")
     .addEventListener("click", async function () {
 
         if (selectedBooks.size === 0) {
-            alert("Please select at least one book.");
             return;
         }
 
@@ -127,7 +204,13 @@ document.getElementById("saveBooksBtn")
 
             } else {
 
-                alert("Unable to save books.");
+                const data = await response.json()
+                    .catch(() => ({}));
+
+                alert(
+                    data.error ||
+                    "Unable to save selected books."
+                );
 
             }
 
@@ -135,13 +218,18 @@ document.getElementById("saveBooksBtn")
 
             console.error(error);
 
-            alert("Something went wrong.");
+            alert("Unable to connect to the server.");
 
         } finally {
 
-            this.disabled = false;
+            this.disabled = selectedBooks.size === 0;
 
         }
+
     });
 
-loadBooks();        
+
+// 7. Load the catalogue
+
+loadBooks();
+

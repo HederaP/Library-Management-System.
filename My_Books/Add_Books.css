@@ -45,35 +45,85 @@ button:hover {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: 20px 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #e7bbeb;
+    padding: 15px 0;
 }
 
-#saveBooksBtn {
+#getBooksBtn {
     background-color: #a00893;
     color: white;
+    font-weight: bold;
 }
 
-#bookList {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fill, minmax(220px, 1fr));
-    gap: 20px;
+#selectedCount {
+    font-weight: bold;
 }
+
+/* Vertical list of books */
+
+#bookList {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Wide rectangular book cards */
 
 .book {
     background-color: white;
     padding: 20px;
     border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    border: 2px solid transparent;
     box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.book-info {
+    flex: 1;
 }
 
 .book h3 {
     color: #a00893;
+    margin-top: 0;
 }
 
-.book input[type="checkbox"] {
-    width: 20px;
-    height: 20px;
-    accent-color: #a00893;
-    cursor: pointer;
+.book-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 25px;
+    color: #555;
+}
+
+.book.selected {
+    border-color: #a00893;
+    background-color: #fff4fc;
+}
+
+.add-btn {
+    background-color: #e07ebe;
+    min-width: 100px;
+    font-weight: bold;
+}
+
+.add-btn.selected {
+    background-color: #d4edda;
+    color: green;
+}
+
+.available {
+    color: green;
+}
+
+.unavailable {
+    color: red;
+}
+
+.price {
+    font-weight: bold;
 }

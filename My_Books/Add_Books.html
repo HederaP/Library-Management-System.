@@ -2,6 +2,8 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 
         <title>Add Books</title>
 
@@ -16,5 +18,28 @@
                 Back to My Books
             </button>
         </header>
+        <main>
+
+            <h2>Select books you want to read</h2>
+
+            <input type="text"
+                id="searchBar" placeholder="Search by title, author or genre...">
+
+            <div class="selection-container">
+
+                <p id="selectedCount">0 books selected</p>
+
+                <button id="getBooksBtn" disabled>
+                    Get Selected Books (0)
+                </button>
+
+            </div>
+
+            <div id="bookList"></div>
+
+        </main>
+
+        <script src="/My_Books/Add_Books.js"></script>
+        
     </body>
 </html>

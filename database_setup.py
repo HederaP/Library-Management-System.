@@ -1,6 +1,8 @@
-from sqlalchemy import create_engine, Column, Integer, String, Float, Date, ForeignKey, true
+from sqlalchemy import create_engine, Column, Integer, String, Float, Date, ForeignKey, true, UniqueConstraint, CheckConstraint
 from sqlalchemy.orm import declarative_base, relationship
 from sqlalchemy import Boolean
+from datetime import date
+
 
 Base = declarative_base()
 
@@ -57,6 +59,58 @@ class user_account(Base):
     Password_Hash = Column(String(255), nullable=False)
     Email = Column(String(30), unique=True, nullable=False)
     Is_Admin = Column(Boolean, nullable=False, default=False)
+
+
+class ReadingList(Base):
+    __tablename__ = "reading_list"
+
+    Reading_ID = Column(Integer, primary_key=True)
+
+    Customer_ID = Column(
+        Integer,
+        ForeignKey("customers.Customer_ID"),
+        nullable=False
+    )
+
+    Book_ID = Column(
+        Integer,
+        ForeignKey("books.Book_ID"),
+        nullable=False
+    )
+
+    Reading_Progress = Column(
+        Integer,
+        default=0,
+        nullable=False
+    )
+
+    Date_Added = Column(
+        Date,
+        default=date.today,
+        nullable=False
+    )
+
+    __table_args__ = (
+        UniqueConstraint("Customer_ID", "Book_ID"),
+        CheckConstraint(
+            "Reading_Progress BETWEEN 0 AND 100"
+        ),
+    )
+
+    customer = relationship("Customer")
+    book = relationship("Book")
+
+    @property
+    def Reading_Status(self):
+
+        if self.Reading_Progress == 0:
+            return "Not Started"
+
+        elif self.Reading_Progress == 100:
+            return "Finished"
+
+        else:
+            return "Reading It"
 
 Base.metadata.create_all(engine)
 
