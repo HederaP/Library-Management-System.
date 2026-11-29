@@ -1,6 +1,9 @@
-
 let allData = [];
 let columns = [];
+
+let currentTable = "Books.csv";
+let editingRecord = null;
+let formTable = null;
 
 const apiEndpoints = {
     "Books.csv": "/api/books",
@@ -10,10 +13,54 @@ const apiEndpoints = {
 
 const searchColumn = document.getElementById("searchColumn");
 const searchValue = document.getElementById("searchValue");
+const crudConfig = {
 
+    "Books.csv": {
+        id: "Book_ID",
+
+        fields: [
+            ["Title", "text"],
+            ["Author", "text"],
+            ["Genre", "text"],
+            ["Published_Year", "number"],
+            ["Price", "number"],
+            ["Stock", "number"]
+        ]
+    },
+
+    "Customers.csv": {
+        id: "Customer_ID",
+
+        fields: [
+            ["Name", "text"],
+            ["Email", "email"],
+            ["Phone", "tel"],
+            ["City", "text"],
+            ["Country", "text"]
+        ]
+    },
+
+    "Orders.csv": {
+        id: "Order_ID",
+
+        fields: [
+            ["Customer_ID", "number"],
+            ["Book_ID", "number"],
+            ["Quantity", "number"]
+        ]
+    }
+};
 
  // Load records from the database
 async function loadTable(filename) {
+
+    currentTable = filename;
+
+    allData = [];
+    columns = [];
+
+    document.getElementById("tableHead").innerHTML = "";
+    document.getElementById("tableBody").innerHTML = "";
 
     let title = filename.replace(".csv", "");
 
@@ -36,7 +83,12 @@ async function loadTable(filename) {
             throw new Error("HTTP error: " + response.status);
         }
 
-        allData = await response.json();
+        const records = await response.json();
+
+        if (currentTable !== filename) {
+            return;
+        }
+        allData = records;
 
         columns = allData.length > 0
             ? Object.keys(allData[0])
@@ -53,7 +105,11 @@ async function loadTable(filename) {
 
     } catch (error) {
 
-        console.error("API error:", error);
+        if (currentTable !== filename) {
+        return;
+    }
+
+    console.error("API error:", error);
 
         allData = [];
         columns = [];
@@ -176,6 +232,9 @@ function displayTable(data) {
         headerRow.appendChild(th);
     });
 
+    let actionsHeader = document.createElement("th");
+    actionsHeader.textContent = "Actions";
+    headerRow.appendChild(actionsHeader);
     tableHead.appendChild(headerRow);
 
     // No results found
@@ -184,7 +243,7 @@ function displayTable(data) {
         let row = document.createElement("tr");
         let cell = document.createElement("td");
 
-        cell.colSpan = columns.length || 1;
+        cell.colSpan = columns.length + 1;
         cell.textContent = "This is not found!";
         cell.style.textAlign = "center";
         cell.style.padding = "25px";
@@ -209,10 +268,296 @@ function displayTable(data) {
             row.appendChild(td);
         });
 
+        row.appendChild(createActionCell(record));
         tableBody.appendChild(row);
     });
 }
 
+// Create CRUD action buttons
+
+function createActionCell(record) {
+
+    const tableName = currentTable;
+
+    const cell = document.createElement("td");
+
+    cell.className = "action-cell";
+
+    // Edit button
+
+    const editButton = document.createElement("button");
+
+    editButton.textContent = "Edit";
+
+    editButton.className = "edit-btn";
+
+    editButton.addEventListener("click", function () {
+
+        openCrudForm(record, tableName);
+    });
+
+    // Delete button
+
+    const deleteButton = document.createElement("button");
+
+    deleteButton.textContent = "Delete";
+    deleteButton.className = "delete-btn";
+    deleteButton.addEventListener("click", function () {
+
+        deleteRecord(record, tableName);
+    });
+
+    cell.append(editButton, deleteButton);
+
+    return cell;
+}
+// Open the Create or Update form
+
+function openCrudForm(record = null, tableName = currentTable) {
+
+    editingRecord = record;
+
+    formTable = tableName;
+
+    const config = crudConfig[formTable];
+
+    const fieldsContainer =
+        document.getElementById("crudFields");
+
+    fieldsContainer.innerHTML = "";
+
+    document.getElementById("crudFormTitle").textContent =
+        record ? "Edit Record" : "Add Record";
+
+    let fields = config.fields;
+
+    // Only quantity can be updated for orders
+
+    if (formTable === "Orders.csv" && record) {
+
+        fields = [
+            ["Quantity", "number"]
+        ];
+    }
+
+    fields.forEach(([field, type]) => {
+
+        const label = document.createElement("label");
+
+        label.textContent = field.replaceAll("_", " ");
+
+        const input = document.createElement("input");
+
+        input.type = type;
+
+        input.name = field;
+
+        input.required = !(
+            formTable === "Customers.csv" &&
+            ["Phone", "City", "Country"].includes(field)
+        );
+
+        // Numerical validation
+
+        if (type === "number") {
+
+            input.step = field === "Price" ? "0.01" : "1";
+
+            input.min = [
+                "Published_Year",
+                "Customer_ID",
+                "Book_ID",
+                "Quantity"
+            ].includes(field) ? "1" : "0";
+        }
+
+        // Fill existing values for UPDATE
+
+        if (record) {
+
+            input.value = record[field] ?? "";
+        }
+
+        label.appendChild(input);
+
+        fieldsContainer.appendChild(label);
+    });
+
+    document.getElementById("crudModal").hidden = false;
+}
+
+// CREATE and UPDATE requests
+
+document.getElementById("crudForm")
+    .addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const tableName = formTable;
+
+        const config = crudConfig[tableName];
+
+        const formData = new FormData(this);
+
+        const data = {};
+
+        for (const [key, value] of formData.entries()) {
+
+            const field = config.fields.find(
+                item => item[0] === key
+            );
+
+            data[key] = field[1] === "number"
+                ? Number(value)
+                : value;
+        }
+
+        let url = apiEndpoints[tableName];
+
+        let method = "POST";
+
+        // UPDATE existing record
+
+        if (editingRecord) {
+
+            url += "/" + editingRecord[config.id];
+
+            method = "PATCH";
+        }
+
+        const saveButton = this.querySelector(
+            'button[type="submit"]'
+        );
+
+        const cancelButton =
+            document.getElementById("cancelCrudBtn");
+
+        saveButton.disabled = true;
+        cancelButton.disabled = true;
+
+        try {
+
+            const response = await fetch(url, {
+
+                method: method,
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result.error ||
+                    result.message ||
+                    "Operation failed"
+                );
+            }
+
+            alert(result.message);
+
+            document.getElementById("crudModal").hidden = true;
+
+            editingRecord = null;
+
+            formTable = null;
+
+            if (currentTable === tableName) {
+
+                await loadTable(tableName);
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert(error.message);
+
+        } finally {
+
+            saveButton.disabled = false;
+            cancelButton.disabled = false;
+        }
+    });
+
+// DELETE a database record
+
+async function deleteRecord(record, tableName) {
+
+    const config = crudConfig[tableName];
+
+    const confirmed = confirm(
+        "Are you sure you want to delete this record?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            apiEndpoints[tableName] + "/" + record[config.id],
+            {
+                method: "DELETE"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.error ||
+                result.message ||
+                "Unable to delete record"
+            );
+        }
+
+        alert(result.message);
+
+        if (currentTable === tableName) {
+
+            await loadTable(tableName);
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(error.message);
+    }
+}
+
+
+// Add Record button
+
+document.getElementById("addRecordBtn")
+    .addEventListener("click", function () {
+
+        openCrudForm();
+    });
+
+
+// Cancel button
+
+document.getElementById("cancelCrudBtn")
+    .addEventListener("click", function () {
+
+        document.getElementById("crudModal").hidden = true;
+
+        editingRecord = null;
+
+        formTable = null;
+    });
+
+
 // Automatically display books when page opens
+
 loadTable("Books.csv");
 

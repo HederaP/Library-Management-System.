@@ -10,7 +10,7 @@
 <body>
     <header>
         <h1>Library Admin Dashboard</h1>
-        <button type="button" onclick="window.location.href='Library_dashboard.html'">
+        <button type="button" onclick="window.location.href='/dashboard'">
             User View
         </button>
     </header>
@@ -60,8 +60,43 @@
 
         </div>
 
+        <!-- Admin CRUD-->
 
-        <h3>Book Database</h3>
+        <div class="crud toolbar">
+            <button type="button" id="addRecordBtn">
+                + Add Record
+            </button>
+        </div>
+
+        <!-- Create and Update Form-->
+        
+        <div id="crudModal" class="crud-modal" hidden>
+
+            <div class="crud-modal-content">
+
+                <h2 id="crudFormTitle">Add Record</h2>
+
+                <form id="crudForm">
+
+                    <div id="crudFields"></div>
+
+                    <div class="form-buttons">
+                        
+                        <button type="button" id="cancelCrudBtn">
+                            Cancel
+                        </button>
+
+                        <button type="submit">
+                            Save
+                        </button>
+                    
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
 
         <div class="table-container">
             <table id="bookTable">

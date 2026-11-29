@@ -3,8 +3,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
-from database_setup import ReadingList
-from database_setup import engine, Customer, Book, Order, user_account
+from database_setup import engine, Customer, Book, Order, user_account, ReadingList
+from datetime import date
+from math import isfinite
 import os
 
 app = Flask(__name__)
@@ -551,7 +552,223 @@ def delete_my_book(reading_id):
 
         return jsonify({
             "message":"Book removed successfully"
-        }), 300
+        }), 200
+
+#Create a book, Admin only (POST)
+
+@app.route("/api/books", methods =["POST"])
+def create_book():
+
+    if not admin_required():
+        return jsonify({
+            "error": "Access denied"
+        }), 403
+
+    with Session(engine) as db:
+
+        user_id = session.get("user_id")
+
+        if user_id is None:
+            return jsonify({
+                "error": "Unauthorized"
+            }), 403
+
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict):
+            return jsonify({
+                "error":"Invalid data"
+            }), 400
+
+        title = data.get("Title")
+        author = data.get("Author")
+        genre = data.get("Genre")
+        year = data.get("Published_Year")
+        price = data.get("Price")
+        stock = data.get("Stock")
+
+    #Validate text values
+
+        if not all(
+            isinstance(value, str) and value.strip()
+            for value in [title, author, genre]
+        ):
+            return jsonify({
+                "error":"Missing book information"
+            }), 400
+
+    #Validate numerical values
+
+        if( 
+            type(year) is not int or
+            type(price) not in (int, float) or
+            type(stock) is not int
+        ):
+            return jsonify({
+                "error": "Invalid numerical values"
+            }), 400
+
+        if year < 1 or not isfinite(price) or price < 0 or stock < 0:
+            return jsonify({
+                "error": "Invalid book information"
+            }), 400
+
+    #Create the book
+
+        new_book = Book(
+            Title=title.strip(),
+            Author=author.strip(),
+            Genre=genre.strip(),
+            Published_Year=year,
+            Price=price,
+            Stock=stock
+        )
+
+        db.add(new_book)
+
+        db.commit()
+
+        return jsonify({
+            "message": "Book created successfully",
+            "Book_ID": new_book.Book_ID
+        }), 201
+
+# Update books -PATCH
+@app.route("/api/books/<int:book_id>", methods=["PATCH"])
+def update_book(book_id):
+
+    if not admin_required():
+        return jsonify({
+            "error":"Access denied"
+        }),
+
+    with Session(engine) as db:
+
+        book = db.get(Book, book_id)
+
+        if book is None:
+            return jsonify({
+                "error":"Book not found"
+            }), 404
+
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict) or not data:
+            return jsonify({
+                "error":"Invalid data"
+            }), 400
+
+        allowed_fields = [
+            "Title",
+            "Author",
+            "Genre",
+            "Published_Year",
+            "Price",
+            "Stock"
+        ]
+
+        for field, value in data.items():
+
+            if field not in allowed_fields:
+                return jsonify({
+                    "error": "Invalid field"
+                }), 400
+
+            if field in ["Title", "Author", "Genre"]:
+
+                if not isinstance(value, str) or not value.strip():
+                    return jsonify({
+                        "error": "Invalid text"
+                    }), 400
+
+                value = value.strip()
+
+            elif field == "Published_Year":
+
+                if type(value) is not int or value < 1:
+                    return jsonify({
+                        "error": "Invalid year"
+                    }), 400
+
+            elif field == "Price":
+
+                if (
+                    type(value) not in (int, float)
+                    or not isfinite(value)
+                    or value <0
+                ):
+                    return jsonify({
+                        "error": "Invalid price"
+                    }), 400
+            
+            elif field == "Stock":
+
+                if type(value) is not int or value < 0:
+                    return jsonify({"error": "Invalid stock"}), 400
+
+            setattr(book, field, value)
+
+        try:
+            db.commit()
+    
+        except IntegrityError:
+            db.rollback()
+            return jsonify({
+                "error": "Unavle to update book"
+            }), 409
+
+        return jsonify({
+            "message":"Book updated successfully"
+        }), 200
+
+#DELETE Books - Admin
+
+@app.route("/api/books/<int:book_id>", methods=["DELETE"])
+def delete_book(book_id):
+
+    if not admin_required():
+        return jsonify({
+            "error": "Access denied"
+        }), 403
+
+    with Session(engine) as db:
+
+        book = db.get(Book, book_id)
+
+        if book is None:
+            return jsonify({
+                "error": "Book not found"
+            }), 404
+
+        existing_order = db.query(Order).filter_by(
+            Book_ID=book_id
+        ).first()
+
+        existing_reading = db.query(ReadingList).filter_by(
+            Book_ID = book_id
+        ).first()
+
+        if existing_order or existing_reading:        
+            return jsonify({
+                "error": "Book is associated with existing records"
+            }), 409
+
+        try:
+            db.delete(book)
+            db.commit()
+
+        except IntegrityError:
+            db.rollback()
+
+            return jsonify({
+                "error":"Unable to delete book"
+            }), 409
+
+        return jsonify({
+            "message": "Book deleted successfully"
+        }), 200
+    
+
 
 
 if __name__ == "__main__":
