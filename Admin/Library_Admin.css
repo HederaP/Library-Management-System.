@@ -45,6 +45,7 @@ button:hover {
 }
 
 .table-container {
+    margin-top: 25px;
     overflow: auto;
     max-height: 600px;
     background-color: white;
@@ -100,4 +101,82 @@ tr:hover {
 #searchButton,
 #resetButton {
     padding: 12px 20px;
+}
+
+.crud-toolbar {
+    margin-top: 20px;
+    margin-bottom: 30px;
+}
+
+#crudFields {
+    gap: 20px;
+}
+
+.crud-modal[hidden] {
+    display: none;
+}
+
+.crud-modal {
+    margin-top: 20px;
+    position: static;
+    display: block;
+    background: transparent;
+    margin-bottom: 25px;
+}
+
+.crud-modal-content {
+    background-color: white;
+    border: 1px solid #e5c9d8;
+    border-radius: 10px;
+    padding: 25px;
+    max-width: 650px;
+    box-sizing: border-box;
+}
+
+.crud-modal-content h2 {
+    margin-top: 0;
+    margin-bottom: 25px;
+    color: #333;
+}
+
+#crudFields {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#crudFields label {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    align-items: center;
+    gap: 15px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #333;
+}
+
+#crudFields input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+#crudFields input:focus {
+    outline: none;
+    border-color: deeppink;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.form-buttons button[type="submit"] {
+    background-color: deeppink;
+    color: white;
 }

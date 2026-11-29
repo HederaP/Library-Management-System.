@@ -391,7 +391,6 @@ def add_books_page():
     )
 
 #Save the selected Books
-
 @app.route("/api/my-books", methods=["POST"])
 def add_my_books():
 
@@ -448,7 +447,6 @@ def add_my_books():
         }), 201
 
 #Retrieve users Books:
-
 @app.route("/api/my-books", methods=["GET"])
 def get_my_books():
 
@@ -640,7 +638,7 @@ def update_book(book_id):
     if not admin_required():
         return jsonify({
             "error":"Access denied"
-        }),
+        }), 403
 
     with Session(engine) as db:
 
@@ -768,15 +766,236 @@ def delete_book(book_id):
             "message": "Book deleted successfully"
         }), 200
     
+#create a customer
 
+@app.route("/api/customers", methods=["POST"])
+def create_customer():
 
+    if not admin_required():
+        return jsonify({
+            "error": "Access denied"
+        }), 403
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "Invalid data"
+        }), 400
+
+    name = data.get("Name")
+    email = data.get("Email")
+    phone = data.get("Phone", "")
+    city = data.get("City", "")
+    country = data.get("Country", "")
+
+    if not isinstance(name, str) or not name.strip():
+        return jsonify({
+            "error": "Name is required"
+        }), 400
+
+    if not isinstance(email, str) or "@" not in email:
+        return jsonify({
+            "error": "Invalid email"
+        }), 400
+
+    if not all(isinstance(value, str) for value in
+               [phone, city, country]):
+        return jsonify({
+            "error": "Invalid customer information"
+        }), 400
+
+    email = email.strip().lower()
+
+    with Session(engine) as db:
+
+        existing_customer = db.query(Customer).filter(
+            func.lower(Customer.Email) == email
+        ).first()
+
+        if existing_customer:
+            return jsonify({"error": "Email already exists"}), 409
+
+        new_customer = Customer(
+            Name=name.strip(),
+            Email=email,
+            Phone=phone.strip(),
+            City=city.strip(),
+            Country=country.strip()
+        )
+        try:
+
+            db.add(new_customer)
+            db.commit()
+
+        except IntegrityError:
+
+            db.rollback()
+            return jsonify({
+                "error": "Unable to create customer"
+            }), 409
+
+        return jsonify({
+            "message": "Customer created successfully",
+            "Customer_ID": new_customer.Customer_ID
+        }), 201
+
+#Update customer
+@app.route("/api/customers/<int:customer_id>", methods=["PATCH"])
+def update_customer(customer_id):
+
+    if not admin_required():
+        return jsonify({"error": "Access denied"}), 403
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict) or not data:
+        return jsonify({"error": "Invalid data"}), 400
+
+    allowed_fields = [
+        "Name",
+        "Email",
+        "Phone",
+        "City",
+        "Country"
+    ]
+
+    with Session(engine) as db:
+
+        customer = db.get(Customer, customer_id)
+
+        if customer is None:
+            return jsonify({"error": "Customer not found"}), 404
+
+        for field, value in data.items():
+
+            if field not in allowed_fields:
+                return jsonify({
+                    "error": "Invalid field: " + field
+                }), 400
+
+            if not isinstance(value, str):
+                return jsonify({"error": "Invalid value"}), 400
+
+            value = value.strip()
+
+            if field in ["Name", "Email"] and not value:
+                return jsonify({
+                    "error": field + " is required"
+                }), 400
+
+            if field == "Email":
+
+                value = value.lower()
+
+                if "@" not in value:
+                    return jsonify({"error": "Invalid email"}), 400
+
+                existing_customer = db.query(Customer).filter(
+                    func.lower(Customer.Email) == value,
+                    Customer.Customer_ID != customer_id
+                ).first()
+
+                if existing_customer:
+                    return jsonify({
+                        "error": "Email already exists"
+                    }), 409
+
+                account = db.query(user_account).filter_by(
+                    Customer_ID=customer_id
+                ).first()
+
+                if account and value != customer.Email:
+
+                    return jsonify({
+                        "error": "Cannot change email of a linked account"
+                    }), 409
+
+            setattr(customer, field, value)
+
+        try:
+
+            db.commit()
+
+        except IntegrityError:
+
+            db.rollback()
+
+            return jsonify({
+                "error": "Unable to update customer"
+            }), 409
+
+        return jsonify({
+            "message": "Customer updated successfully"
+        }), 200
+
+#Deleting customer
+@app.route("/api/customers/<int:customer_id>", methods=["DELETE"])
+def delete_customer(customer_id):
+
+    if not admin_required():
+        return jsonify({"error": "Access denied"}), 403
+
+    with Session(engine) as db:
+
+        customer = db.get(Customer, customer_id)
+
+        if customer is None:
+            return jsonify({"error": "Customer not found"}), 404
+
+        # Check existing orders
+
+        existing_order = db.query(Order).filter_by(
+            Customer_ID=customer_id
+        ).first()
+
+        if existing_order:
+
+            return jsonify({
+                "error": "Cannot delete customer with existing orders"
+            }), 409
+
+        # Check personal reading list
+
+        existing_reading = db.query(ReadingList).filter_by(
+            Customer_ID=customer_id
+        ).first()
+
+        if existing_reading:
+
+            return jsonify({
+                "error": "Cannot delete customer with saved books"
+            }), 409
+
+        # Check login account
+
+        existing_account = db.query(user_account).filter_by(
+            Customer_ID=customer_id
+        ).first()
+
+        if existing_account:
+
+            return jsonify({
+                "error": "Cannot delete customer with a linked account"
+            }), 409
+
+        try:
+
+            db.delete(customer)
+            db.commit()
+
+        except IntegrityError:
+
+            db.rollback()
+
+            return jsonify({
+                "error": "Unable to delete customer"
+            }), 409
+
+        return jsonify({
+            "message": "Customer deleted successfully"
+        }), 200
 
 if __name__ == "__main__":
     app.run(debug=True)
     
-
-        
-
-
-    
-
