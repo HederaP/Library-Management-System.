@@ -996,6 +996,226 @@ def delete_customer(customer_id):
             "message": "Customer deleted successfully"
         }), 200
 
+#Create Order (POST) - Admin
+
+@app.route("/api/orders", methods=["POST"])
+def create_order():
+
+    if not admin_required():
+        return jsonify({
+            "error": "Access denied"
+        }), 403
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "Invalid data"
+        }), 400
+
+    customer_id = data.get("Customer_ID")
+    book_id = data.get("Book_ID")
+    quantity = data.get("Quantity")
+
+    if (
+        type(customer_id) is not int or
+        type(book_id) is not int or
+        type(quantity) is not int
+    ):
+        return jsonify({
+            "error": "Invalid numerical values"
+        }), 400
+
+    if customer_id < 1 or book_id < 1 or quantity < 1:
+        return jsonify({
+            "error": "Invalid order information"
+        }), 400
+
+    with Session(engine) as db:
+
+        customer = db.get(Customer, customer_id)
+
+        if customer is None:
+            return jsonify({
+                "error": "Customer not found"
+            }), 404
+
+        book = db.get(Book, book_id)
+
+        if book is None:
+            return jsonify({
+                "error": "Book not found"
+            }), 404
+
+        if quantity > book.Stock:
+            return jsonify({
+                "error": "Not enough books in stock"
+            }), 409
+
+        total_amount = round(
+            float(book.Price) * quantity, 2
+        )
+
+        new_order = Order(
+            Customer_ID=customer_id,
+            Book_ID=book_id,
+            Order_Date=date.today(),
+            Quantity=quantity,
+            Total_Amount=total_amount
+        )
+
+        book.Stock -= quantity
+
+        try:
+            db.add(new_order)
+            db.commit()
+
+        except IntegrityError:
+            db.rollback()
+
+            return jsonify({
+                "error": "Unable to create order"
+            }), 409
+
+        return jsonify({
+            "message": "Order created successfully",
+            "Order_ID": new_order.Order_ID
+        }), 201
+
+# Update an order (PATCH) - Admin 
+@app.route("/api/orders/<int:order_id>", methods=["PATCH"])
+def update_order(order_id):
+
+    if not admin_required():
+        return jsonify({
+            "error": "Access denied"
+        }), 403
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "Invalid data"
+        }), 400
+
+    if set(data.keys()) != {"Quantity"}:
+        return jsonify({
+            "error": "Only quantity can be updated"
+        }), 400
+
+    new_quantity = data.get("Quantity")
+
+    if type(new_quantity) is not int or new_quantity < 1:
+        return jsonify({
+            "error": "Invalid quantity"
+        }), 400
+
+    with Session(engine) as db:
+
+        order = db.get(Order, order_id)
+
+        if order is None:
+            return jsonify({
+                "error": "Order not found"
+            }), 404
+
+        book = db.get(Book, order.Book_ID)
+
+        if book is None:
+            return jsonify({
+                "error": "Book not found"
+            }), 404
+
+        old_quantity = order.Quantity
+
+        if old_quantity < 1:
+            return jsonify({
+                "error": "Invalid existing order"
+            }), 409
+
+        difference = new_quantity - old_quantity
+
+        if difference > book.Stock:
+            return jsonify({
+                "error": "Not enough books in stock"
+            }), 409
+
+        unit_price = (
+            float(order.Total_Amount) / old_quantity
+        )
+
+        book.Stock -= difference
+
+        order.Quantity = new_quantity
+
+        order.Total_Amount = round(
+            unit_price * new_quantity, 2
+        )
+
+        try:
+            db.commit()
+
+        except IntegrityError:
+
+            db.rollback()
+
+            return jsonify({
+                "error": "Unable to update order"
+            }), 409
+
+        return jsonify({
+            "message": "Order updated successfully"
+        }), 200
+
+# Delete an order (DELETE) - Admin 
+@app.route("/api/orders/<int:order_id>", methods=["DELETE"])
+def delete_order(order_id):
+
+    if not admin_required():
+        return jsonify({
+            "error": "Access denied"
+        }), 403
+
+    with Session(engine) as db:
+
+        order = db.get(Order, order_id)
+
+        if order is None:
+            return jsonify({
+                "error": "Order not found"
+            }), 404
+
+        book = db.get(Book, order.Book_ID)
+
+        if book is None:
+            return jsonify({
+                "error": "Associated book not found"
+            }), 404
+
+        if order.Quantity < 1:
+            return jsonify({
+                "error": "Invalid order quantity"
+            }), 409
+
+        book.Stock += order.Quantity
+
+        try:
+
+            db.delete(order)
+            db.commit()
+
+        except IntegrityError:
+
+            db.rollback()
+
+            return jsonify({
+                "error": "Unable to delete order"
+            }), 409
+
+        return jsonify({
+            "message": "Order deleted successfully"
+        }), 200
+
 if __name__ == "__main__":
     app.run(debug=True)
     
