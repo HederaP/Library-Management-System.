@@ -1216,6 +1216,14 @@ def delete_order(order_id):
             "message": "Order deleted successfully"
         }), 200
 
+#Ai Assistant static files
+@app.route("/AI_Assistant/<path:filename>")
+def ai_assistant_files(filename):
+
+    return send_from_directory(
+        "AI_Assistant",
+        filename
+    )
 if __name__ == "__main__":
     app.run(debug=True)
     

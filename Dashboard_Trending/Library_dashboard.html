@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Library Dashboard</title>
     <link rel="stylesheet" href="/Library_dashboard.css">
+    <link rel="stylesheet" href="/AI_Assistant/AI_Assistant.css">
 </head>
 <body>
     <header>
@@ -44,6 +45,61 @@
     </main>
 
     <script src="/Library_dashboard.js"></script>
+
+    <!--Assistant - AI-->
+
+    <button id="chatbot_ai_target" class="ai_chat_target"
+        aria-label="Open AI Assistant"
+    </button>
+
+    <!--Assistant window AI-->
+
+    <div id="chatbot_ai_window" class="ai_chat_window" hidden>
+
+        <!--Chat header-->
+
+        <div class="ai_chat_header">
+            <div>
+                <h3>Library AI Assistant</h3>
+                <p>Your personal book assistant.</p>
+            </div>
+
+            <button id="closeAiChat" aria-label="Close chat">
+                &times;
+            </button>
+            
+        </div>
+
+        <!--Chat messages-->
+        <div id="chatbot_ai_messages" class="ai_chat_message">
+
+            <div class="ai_assistant_message">
+                Hello! How can I help you today?
+                Feel free to ask about books, genres, reading progress etc.
+            </div>
+        
+        </div>
+
+        <!--Chat input-->
+
+        <form id="aiChatForm" class="Form_AI_input">
+            <input
+                type="text"
+                id="aiQuestion"
+                placeholder="Ask me a question..."
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit">
+                Send
+            </button>
+
+        </form>
+
+    </div>
+
+    <script src="/AI_Assistant/AI_Assistant.js"></script>
     
 </body>
 </html>
