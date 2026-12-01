@@ -37,16 +37,17 @@
     bottom: 100px;
     right: 25px;
 
-    width: 360px;
-    height: 480px;
+    width: 340px;
+    height: 400px;
 
     max-width: calc(100vw - 50px);
-    max-height: calc(100vh - 125px);
+    max-height: calc(100dvh - 115px);
 
     background-color: white;
     border-radius: 15px;
 
     box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
 
     display: flex;
     flex-direction: column;
@@ -65,6 +66,7 @@
     color: white;
 
     padding: 15px;
+    flex-shrink: 0;
 
     display: flex;
     justify-content: space-between;
@@ -96,19 +98,24 @@
 .ai_chat_message {
     flex: 1;
     min-height: 0;
-    padding: 15px;
+    padding: 12px;
 
     overflow-y: auto;
 
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 
     background-color: #fcf5fc;
 }
 
 .ai_assistant_message,
 .ai_user_message {
+
+    flex-shrink: 0;
+    white-space: normal;
+    box-sizing: border-box;
+
     max-width: 85%;
     padding: 12px;
     border-radius: 12px;
@@ -135,6 +142,10 @@
 .Form_AI_input {
     display: flex;
     gap: 8px;
+
+    flex-shrink: 0;
+    margin: 0;
+    box-sizing: border-box;
 
     padding: 12px;
     border-top: 1px solid #ddd;
@@ -173,4 +184,60 @@
     background-color: deeppink;
 }
 
+.Form_AI_input button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* AI Results Table */
+
+.ai_table_container {
+    width: 100%;
+    flex-shrink: 0;
+
+    box-sizing: border-box;
+
+    overflow-x: auto;
+
+    background-color: white;
+    border: 1px solid #e7bbeb;
+    border-radius: 10px;
+}
+
+.ai_results_table {
+    width: 100%;
+    border-collapse: collapse;
+
+    font-size: 12px;
+    color: #333;
+}
+
+.ai_results_table th {
+    background-color: #e07ebe;
+    color: white;
+
+    padding: 10px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.ai_results_table td {
+    padding: 10px;
+
+    border-bottom: 1px solid #eadbea;
+    text-align: left;
+}
+
+.ai_results_table tr:nth-child(even) {
+    background-color: #fcf5fc;
+}
+
+.ai_results_table tbody tr:hover {
+    background-color: #f0d9f0;
+}
+
+.ai_results_table td,
+.ai_results_table th {
+    min-width: 65px;
+}
 

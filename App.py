@@ -6,6 +6,12 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from database_setup import engine, Customer, Book, Order, user_account, ReadingList
 from datetime import date
 from math import isfinite
+
+from AI_query_agent import process_question
+from ollama import ResponseError
+from httpx import RequestError
+from sqlalchemy.exc import SQLAlchemyError
+
 import os
 
 app = Flask(__name__)
@@ -1224,6 +1230,73 @@ def ai_assistant_files(filename):
         "AI_Assistant",
         filename
     )
+
+#AI Query Assistant endpoint
+@app.route("/api/ai-query", methods=["POST"])
+def ai_query():
+
+    user_id = session.get("user_id")
+
+    if user_id is None:
+        return jsonify({
+            "error": "User not authenticated"
+        }), 401
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "Invalid data"
+        }), 400
+
+    question = data.get("question")
+
+    if not isinstance(question, str):
+        return jsonify({
+            "error": "The question must be text"
+        }), 400
+
+    question = question.strip()
+
+    if not question or len(question) > 500:
+        return jsonify({
+            "error": "The question must be between 1 and 500 characters"
+        }), 400
+
+    #Connect the database and process the question
+    try:
+
+        with Session(engine) as db:
+            account = db.get(user_account, user_id)
+
+            if account is None:
+                return jsonify({
+                    "error": "Account not found"
+                }), 401
+
+            result = process_question(question, db, account)
+
+            return jsonify({
+                "answer": result
+            }), 200
+
+    except (ResponseError, RequestError, ConnectionError):
+
+        return jsonify({
+            "answer": "The AI assistant is currently unavailable.",
+            "results": []
+        }), 503
+
+    except SQLAlchemyError:
+
+        app.logger.exception("AI database query failed")
+
+        return jsonify({
+            "answer": "Unable to retrieve library information.",
+            "results": []
+        }), 500
+
+
 if __name__ == "__main__":
     app.run(debug=True)
     
