@@ -4,7 +4,7 @@ from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 from database_setup import engine, Customer, Book, Order, user_account, ReadingList
-from datetime import date
+from datetime import date, timedelta
 from math import isfinite
 
 from AI_query_agent import process_question
@@ -1296,7 +1296,64 @@ def ai_query():
             "results": []
         }), 500
 
+@app.route("/api/books/new-arrivals", methods=["GET"])
+def get_new_arrivals():
 
+    today = date.today()
+
+    cutoff_date = today - timedelta(days=30)
+
+    with Session(engine) as db:
+
+        books = db.scalars(
+
+            select(Book)
+
+            .where(Book.Date_Added > cutoff_date)
+
+            .where(Book.Date_Added <= today)
+
+            .order_by(Book.Date_Added.desc(),
+                      Book.Book_ID.desc())
+
+        ).all()
+
+        return jsonify([
+
+            {
+                "Book_ID": book.Book_ID,
+                "Title": book.Title,
+                "Author": book.Author,
+                "Genre": book.Genre,
+                "Published_Year": book.Published_Year,
+                "Price": float(book.Price),
+                "Stock": book.Stock,
+                "Date_Added": book.Date_Added.isoformat()
+            }
+
+            for book in books
+        ])
+
+@app.route("/new-arrivals")
+def new_arrivals_page():
+
+    if session.get("user_id") is None:
+        return redirect("/")
+
+    return send_from_directory(
+        "New_Arrivals",
+        "New_Arrivals.html"
+    )
+
+
+@app.route("/New_Arrivals/<path:filename>")
+def new_arrivals_files(filename):
+
+    return send_from_directory(
+        "New_Arrivals",
+        filename
+    )
+  
 if __name__ == "__main__":
     app.run(debug=True)
     
