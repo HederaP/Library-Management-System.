@@ -10,13 +10,17 @@ Also AI assistant makes it possible to view stats without needing to dig through
 
 **Note**: To see the Admin Page:
 Username: HederaP
-Password:
+Password: 987654321
 
 ### For users
 Sign up and log in
 Browse the collection and search by title, author or genre.
 Filter by genre ot checks whats trending and also the new arrivals.
 Build the personal reading list and mark each book as "Not Started", "Reading" or "Finished"
+
+**Example**: 
+Email: MariaMe@gmail.com
+Password: 123456789
 
 #### New Arrivals
 When an admin adds a book, it gets an arrival date and shows the New Arrivals for 30 days. After that time it stays in the catalogue like any other book, just without the "New Label"
