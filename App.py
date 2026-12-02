@@ -34,78 +34,23 @@ def get_current_customer(db):
 
     return db.get(Customer, account.Customer_ID)
 
+#Permission function, Only Admin can see all three.
 
-@app.route("/")
-def home():
-    return "Library Management System API is running!"
+def admin_required():
 
-@app.route("/api/customers", methods =["GET"])
-def get_customers():
+    user_id = session.get("user_id")
 
-#Restricts user/guest to look at list of customers
-    if not admin_required():
-        return jsonify({"message": "Access denied"}), 403
+    if user_id is None:
+        return False
 
-    with Session(engine) as session:
-        customers = session.scalars(select(Customer)).all()
+    with Session(engine) as db_session:
 
-        result = []
+        account = db_session.get(user_account, user_id)
 
-        for customer in customers:
-            result.append({
-                "Customer_ID": customer.Customer_ID,
-                "Name": customer.Name,
-                "Email": customer.Email,
-                "Phone": customer.Phone, 
-                "City": customer.City,
-                "Country": customer.Country
-            })
-        return jsonify(result)
+        if account is None:
+            return False
 
-@app.route("/api/books", methods= ["GET"])
-def get_books():
-
-    with Session(engine) as session:
-        books = session.scalars(select(Book)).all()
-
-        result = []
-
-        for book in books:
-            result.append({
-                "Book_ID": book.Book_ID,
-                "Title": book.Title,
-                "Author": book.Author,
-                "Genre": book.Genre,
-                "Published_Year": book.Published_Year,
-                "Price": book.Price,
-                "Stock": book.Stock
-            })
-
-        return jsonify(result)
-
-@app.route("/api/orders", methods = ["GET"])
-def get_orders():
-
-    #Restricts users/guests to look at list of Orders
-    if not admin_required():
-        return jsonify({"message": "Access denied"}), 403
-
-    with Session(engine) as session:
-        orders = session.scalars(select(Order)).all()
-
-        result= []
-
-        for order in orders:
-            result.append({
-                "Order_ID": order.Order_ID,
-                "Customer_ID": order.Customer_ID,
-                "Book_ID": order.Book_ID,
-                "Order_Date": order.Order_Date,
-                "Quantity": order.Quantity,
-                "Total_Amount": order.Total_Amount
-            })
-
-        return jsonify(result)
+        return account.Is_Admin
 
 #The login endpoint
 
@@ -262,24 +207,6 @@ def register():
             }), 409
 
 
-#Permission function, Only Admin can see all three.
-
-def admin_required():
-
-    user_id = session.get("user_id")
-
-    if user_id is None:
-        return False
-
-    with Session(engine) as db_session:
-
-        account = db_session.get(user_account, user_id)
-
-        if account is None:
-            return False
-
-        return account.Is_Admin
-
 #The logout endpoint
 @app.route("/api/logout", methods=["POST"])
 def logout():
@@ -288,31 +215,32 @@ def logout():
 
     return jsonify({"message":"Logout, success!"})
 
-#***
+@app.route("/")
+def home():
+    return "Library Management System API is running!"
+
+#---------
 #The Login page
 @app.route("/login")
 def login_page():
     return send_from_directory(app.root_path, "Library_register.html")
+
+#Login JS
+@app.route("/Library_register.js")
+def login_script():
+    return send_from_directory(app.root_path, "Library_register.js")
 
 # Sign-up HTML page
 @app.route("/Library_sign_up.html")
 def signup_page():
     return send_from_directory(app.root_path, "Library_sign_up.html")
 
-
 # Sign-up JavaScript
 @app.route("/Library_sign_up.js")
 def signup_script():
     return send_from_directory(app.root_path, "Library_sign_up.js")
 
-#Login JS
-
-@app.route("/Library_register.js")
-def login_script():
-    return send_from_directory(app.root_path, "Library_register.js")
-
 #Admin dashboard
-
 @app.route("/admin")
 def admin_page():
 
@@ -320,19 +248,6 @@ def admin_page():
         return redirect("/login")
 
     return send_from_directory("Admin", "Library_Admin.html")
-
-#Regular dashboard
-
-@app.route("/dashboard")
-def dashboard_page():
-
-    if session.get("user_id") is None:
-        return redirect("/login")
-    
-    return send_from_directory(
-        "Dashboard_Trending",
-        "Library_dashboard.html"
-    )
 
 #CSS
 @app.route("/Library_Admin.css")
@@ -348,6 +263,18 @@ def admin_js():
 
     return send_from_directory("Admin", "Library_Admin.js")
 
+#Regular dashboard
+
+@app.route("/dashboard")
+def dashboard_page():
+
+    if session.get("user_id") is None:
+        return redirect("/login")
+    
+    return send_from_directory(
+        "Dashboard_Trending",
+        "Library_dashboard.html"
+    )
 
 @app.route("/Library_dashboard.css")
 def dashboard_css():
@@ -376,14 +303,6 @@ def my_books_page():
         "My_books.html"
     )
 
-@app.route("/My_Books/<path:filename>")
-def my_books_files(filename):
-
-    return send_from_directory(
-        "My_Books",
-        filename
-    )
-
 #The page with the Book adding
 @app.route("/add-books")
 def add_books_page():
@@ -396,167 +315,34 @@ def add_books_page():
         "Add_Books.html"
     )
 
-#Save the selected Books
-@app.route("/api/my-books", methods=["POST"])
-def add_my_books():
+@app.route("/My_Books/<path:filename>")
+def my_books_files(filename):
 
-    data = request.get_json(silent=True) or {}
-    book_ids = data.get("Book_IDs", [])
+    return send_from_directory(
+        "My_Books",
+        filename
+    )
 
-    if not isinstance(book_ids, list) or not book_ids:
-        return jsonify({"error": "No books selected"}), 400
+@app.route("/api/books", methods= ["GET"])
+def get_books():
 
-    if any(type(book_id) is not int for book_id in book_ids):
-        return jsonify({"error": "Invalid book IDs"}), 400
+    with Session(engine) as session:
+        books = session.scalars(select(Book)).all()
 
-    with Session(engine) as db:
+        result = []
 
-        customer = get_current_customer(db)
-
-        if customer is None:
-            return jsonify({"error": "Unauthorized"}), 401
-
-        added = 0
-
-        for book_id in set(book_ids):
-
-            book = db.get(Book, book_id)
-
-            if book is None:
-                continue
-
-            existing = db.query(ReadingList).filter_by(
-                Customer_ID=customer.Customer_ID,
-                Book_ID=book_id
-            ).first()
-
-            if existing is None:
-
-                new_book = ReadingList(
-                    Customer_ID=customer.Customer_ID,
-                    Book_ID=book_id,
-                    Reading_Progress=0
-                )
-
-                db.add(new_book)
-                added += 1
-
-        try:
-            db.commit()
-        except IntegrityError:
-            db.rollback()
-            return jsonify({"error": "Unable to save books"}), 409
-
-        return jsonify({
-            "message": "Books saved successfully",
-            "added": added
-        }), 201
-
-#Retrieve users Books:
-@app.route("/api/my-books", methods=["GET"])
-def get_my_books():
-
-    with Session(engine) as db:
-
-        customer = get_current_customer(db)
-
-        if customer is None:
-            return jsonify({"error": "Unauthorized"}), 401
-
-        reading_list = db.query(ReadingList).filter_by(
-            Customer_ID=customer.Customer_ID
-        ).all()
-
-        books = []
-
-        for item in reading_list:
-
-            book = db.get(Book, item.Book_ID)
-
-            if book is None:
-                continue
-
-            books.append({
-                "Reading_ID": item.Reading_ID,
+        for book in books:
+            result.append({
                 "Book_ID": book.Book_ID,
                 "Title": book.Title,
                 "Author": book.Author,
                 "Genre": book.Genre,
                 "Published_Year": book.Published_Year,
-                "Price": float(book.Price),
-                "Reading_Progress": item.Reading_Progress,
-                "Reading_Status": item.Reading_Status
+                "Price": book.Price,
+                "Stock": book.Stock
             })
 
-        books.sort(key=lambda book: book["Title"].lower())
-
-        return jsonify(books)
-
-#Create a patch reading endpoint - reading status
-@app.route("/api/my-books/<int:reading_id>", methods=["PATCH"])
-def update_reading_progress(reading_id):
-
-    data = request.get_json(silent=True) or {}
-    progress = data.get("Reading_Progress")
-
-    if type(progress) is not int or not 0 <= progress <= 100:
-        return jsonify({"error": "Invalid progress"}), 400
-
-    with Session(engine) as db:
-
-        customer = get_current_customer(db)
-
-        if customer is None:
-            return jsonify({"error": "Unauthorized"}), 401
-
-        item = db.query(ReadingList).filter_by(
-            Reading_ID=reading_id,
-            Customer_ID=customer.Customer_ID
-        ).first()
-
-        if item is None:
-            return jsonify({"error": "Book not found"}), 404
-
-        item.Reading_Progress = progress
-
-        db.commit()
-
-        return jsonify({
-            "message": "Progress updated",
-            "Reading_Progress": item.Reading_Progress,
-            "Reading_Status": item.Reading_Status
-        })
-
-#Deleting records
-@app.route("/api/my-books/<int:reading_id>", methods=["DELETE"])
-def delete_my_book(reading_id):
-    
-    with Session(engine) as db:
-
-        customer = get_current_customer(db)
-
-        if customer is None:
-            return jsonify({
-                "error":"Unauthorized"
-            }), 401
-
-        item = db.query(ReadingList).filter_by(
-            Reading_ID = reading_id,
-            Customer_ID = customer.Customer_ID
-        ).first()
-
-        if item is None:
-            return jsonify({
-                "error": "Book not found"
-            }), 404
-
-        db.delete(item)
-
-        db.commit()
-
-        return jsonify({
-            "message":"Book removed successfully"
-        }), 200
+        return jsonify(result)
 
 #Create a book, Admin only (POST)
 
@@ -771,9 +557,31 @@ def delete_book(book_id):
         return jsonify({
             "message": "Book deleted successfully"
         }), 200
-    
-#create a customer
 
+@app.route("/api/customers", methods =["GET"])
+def get_customers():
+
+#Restricts user/guest to look at list of customers
+    if not admin_required():
+        return jsonify({"message": "Access denied"}), 403
+
+    with Session(engine) as session:
+        customers = session.scalars(select(Customer)).all()
+
+        result = []
+
+        for customer in customers:
+            result.append({
+                "Customer_ID": customer.Customer_ID,
+                "Name": customer.Name,
+                "Email": customer.Email,
+                "Phone": customer.Phone, 
+                "City": customer.City,
+                "Country": customer.Country
+            })
+        return jsonify(result)
+
+#create a customer
 @app.route("/api/customers", methods=["POST"])
 def create_customer():
 
@@ -1002,6 +810,32 @@ def delete_customer(customer_id):
             "message": "Customer deleted successfully"
         }), 200
 
+
+@app.route("/api/orders", methods = ["GET"])
+def get_orders():
+
+    #Restricts users/guests to look at list of Orders
+    if not admin_required():
+        return jsonify({"message": "Access denied"}), 403
+
+    with Session(engine) as session:
+        orders = session.scalars(select(Order)).all()
+
+        result= []
+
+        for order in orders:
+            result.append({
+                "Order_ID": order.Order_ID,
+                "Customer_ID": order.Customer_ID,
+                "Book_ID": order.Book_ID,
+                "Order_Date": order.Order_Date,
+                "Quantity": order.Quantity,
+                "Total_Amount": order.Total_Amount
+            })
+
+        return jsonify(result)
+
+
 #Create Order (POST) - Admin
 
 @app.route("/api/orders", methods=["POST"])
@@ -1222,6 +1056,225 @@ def delete_order(order_id):
             "message": "Order deleted successfully"
         }), 200
 
+#Retrieve users Books:
+@app.route("/api/my-books", methods=["GET"])
+def get_my_books():
+
+    with Session(engine) as db:
+
+        customer = get_current_customer(db)
+
+        if customer is None:
+            return jsonify({"error": "Unauthorized"}), 401
+
+        reading_list = db.query(ReadingList).filter_by(
+            Customer_ID=customer.Customer_ID
+        ).all()
+
+        books = []
+
+        for item in reading_list:
+
+            book = db.get(Book, item.Book_ID)
+
+            if book is None:
+                continue
+
+            books.append({
+                "Reading_ID": item.Reading_ID,
+                "Book_ID": book.Book_ID,
+                "Title": book.Title,
+                "Author": book.Author,
+                "Genre": book.Genre,
+                "Published_Year": book.Published_Year,
+                "Price": float(book.Price),
+                "Reading_Progress": item.Reading_Progress,
+                "Reading_Status": item.Reading_Status
+            })
+
+        books.sort(key=lambda book: book["Title"].lower())
+
+        return jsonify(books)
+
+#Save the selected Books
+@app.route("/api/my-books", methods=["POST"])
+def add_my_books():
+
+    data = request.get_json(silent=True) or {}
+    book_ids = data.get("Book_IDs", [])
+
+    if not isinstance(book_ids, list) or not book_ids:
+        return jsonify({"error": "No books selected"}), 400
+
+    if any(type(book_id) is not int for book_id in book_ids):
+        return jsonify({"error": "Invalid book IDs"}), 400
+
+    with Session(engine) as db:
+
+        customer = get_current_customer(db)
+
+        if customer is None:
+            return jsonify({"error": "Unauthorized"}), 401
+
+        added = 0
+
+        for book_id in set(book_ids):
+
+            book = db.get(Book, book_id)
+
+            if book is None:
+                continue
+
+            existing = db.query(ReadingList).filter_by(
+                Customer_ID=customer.Customer_ID,
+                Book_ID=book_id
+            ).first()
+
+            if existing is None:
+
+                new_book = ReadingList(
+                    Customer_ID=customer.Customer_ID,
+                    Book_ID=book_id,
+                    Reading_Progress=0
+                )
+
+                db.add(new_book)
+                added += 1
+
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            return jsonify({"error": "Unable to save books"}), 409
+
+        return jsonify({
+            "message": "Books saved successfully",
+            "added": added
+        }), 201
+
+#Create a patch reading endpoint - reading status
+@app.route("/api/my-books/<int:reading_id>", methods=["PATCH"])
+def update_reading_progress(reading_id):
+
+    data = request.get_json(silent=True) or {}
+    progress = data.get("Reading_Progress")
+
+    if type(progress) is not int or not 0 <= progress <= 100:
+        return jsonify({"error": "Invalid progress"}), 400
+
+    with Session(engine) as db:
+
+        customer = get_current_customer(db)
+
+        if customer is None:
+            return jsonify({"error": "Unauthorized"}), 401
+
+        item = db.query(ReadingList).filter_by(
+            Reading_ID=reading_id,
+            Customer_ID=customer.Customer_ID
+        ).first()
+
+        if item is None:
+            return jsonify({"error": "Book not found"}), 404
+
+        item.Reading_Progress = progress
+
+        db.commit()
+
+        return jsonify({
+            "message": "Progress updated",
+            "Reading_Progress": item.Reading_Progress,
+            "Reading_Status": item.Reading_Status
+        })
+
+#Deleting records
+@app.route("/api/my-books/<int:reading_id>", methods=["DELETE"])
+def delete_my_book(reading_id):
+    
+    with Session(engine) as db:
+
+        customer = get_current_customer(db)
+
+        if customer is None:
+            return jsonify({
+                "error":"Unauthorized"
+            }), 401
+
+        item = db.query(ReadingList).filter_by(
+            Reading_ID = reading_id,
+            Customer_ID = customer.Customer_ID
+        ).first()
+
+        if item is None:
+            return jsonify({
+                "error": "Book not found"
+            }), 404
+
+        db.delete(item)
+
+        db.commit()
+
+        return jsonify({
+            "message":"Book removed successfully"
+        }), 200
+
+@app.route("/new-arrivals")
+def new_arrivals_page():
+
+    if session.get("user_id") is None:
+        return redirect("/")
+
+    return send_from_directory(
+        "New_Arrivals",
+        "New_Arrivals.html"
+    )
+
+@app.route("/New_Arrivals/<path:filename>")
+def new_arrivals_files(filename):
+
+    return send_from_directory(
+        "New_Arrivals",
+        filename
+    )
+
+@app.route("/api/books/new-arrivals", methods=["GET"])
+def get_new_arrivals():
+
+    today = date.today()
+
+    cutoff_date = today - timedelta(days=30)
+
+    with Session(engine) as db:
+
+        books = db.scalars(
+
+            select(Book)
+
+            .where(Book.Date_Added > cutoff_date)
+
+            .where(Book.Date_Added <= today)
+
+            .order_by(Book.Date_Added.desc(),
+                      Book.Book_ID.desc())
+
+        ).all()
+
+        return jsonify([
+
+            {
+                "Book_ID": book.Book_ID,
+                "Title": book.Title,
+                "Author": book.Author,
+                "Genre": book.Genre,
+                "Published_Year": book.Published_Year,
+                "Price": float(book.Price),
+                "Stock": book.Stock,
+                "Date_Added": book.Date_Added.isoformat()
+            }
+
+            for book in books
+        ])
+
 #Ai Assistant static files
 @app.route("/AI_Assistant/<path:filename>")
 def ai_assistant_files(filename):
@@ -1296,63 +1349,6 @@ def ai_query():
             "results": []
         }), 500
 
-@app.route("/api/books/new-arrivals", methods=["GET"])
-def get_new_arrivals():
-
-    today = date.today()
-
-    cutoff_date = today - timedelta(days=30)
-
-    with Session(engine) as db:
-
-        books = db.scalars(
-
-            select(Book)
-
-            .where(Book.Date_Added > cutoff_date)
-
-            .where(Book.Date_Added <= today)
-
-            .order_by(Book.Date_Added.desc(),
-                      Book.Book_ID.desc())
-
-        ).all()
-
-        return jsonify([
-
-            {
-                "Book_ID": book.Book_ID,
-                "Title": book.Title,
-                "Author": book.Author,
-                "Genre": book.Genre,
-                "Published_Year": book.Published_Year,
-                "Price": float(book.Price),
-                "Stock": book.Stock,
-                "Date_Added": book.Date_Added.isoformat()
-            }
-
-            for book in books
-        ])
-
-@app.route("/new-arrivals")
-def new_arrivals_page():
-
-    if session.get("user_id") is None:
-        return redirect("/")
-
-    return send_from_directory(
-        "New_Arrivals",
-        "New_Arrivals.html"
-    )
-
-
-@app.route("/New_Arrivals/<path:filename>")
-def new_arrivals_files(filename):
-
-    return send_from_directory(
-        "New_Arrivals",
-        filename
-    )
   
 if __name__ == "__main__":
     app.run(debug=True)
