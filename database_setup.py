@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine, Column, Integer, String, Float, Date, ForeignKey, true, UniqueConstraint, CheckConstraint
 from sqlalchemy.orm import declarative_base, relationship
-from sqlalchemy import Boolean
+from sqlalchemy import Boolean, Date
 from datetime import date
 
 
@@ -31,6 +31,7 @@ class Book(Base):
     Published_Year = Column(Integer)
     Price = Column(Float, nullable=False)
     Stock = Column(Integer, nullable=False)
+    Date_Added = Column(Date, default=date.today)
 
 class Order(Base):
     __tablename__ = "orders"
