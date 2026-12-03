@@ -4,13 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login Form</title>
+    <link rel="stylesheet" href="/Library_register.css">
 </head>
 
 <body>
     <h2>Login Form</h2>
     <form id="loginForm" method="post" action="/api/login">
-        <div>
-            <img src="image.png" alt="Avatar">
+
+        <div class="imgcontainer">
+            <img src="/Images/image.png"
+                alt="Library Logo"
+                class="avatar">
         </div>
 
         <div>
@@ -18,25 +22,30 @@
             <input type="text" id="username" placeholder="Enter Username or Email" name="username" required>
 
             <label for="psw">Password</label>
-            <input type="password" id="psw" placeholder="Enter Password" name="password" required> 
+            <input type="password" id="psw" placeholder="Enter Password" name="password" required>
+        </div>
 
-            <button type="submit">Log in</button>
-        
+        <div class="login-options">
             <label>
-                <input type="checkbox" checked name ="remember"> Remember me
+                <input type="checkbox" checked name="remember">
+                Remember me
             </label>
+
+            <a href="#">Forgot password?</a>
         </div>
 
-        <div>
-            <button type="reset">Cancel</button>
-            <span>Forgot <a href="#">password?</a></span>
-        </div>
-
+        <button type="submit">Log in</button>
+        
     </form>
-    
-    <div>
-        <h3>Don't have an account?</h3>
-        <button onclick="window.location.href='Library_sign_up.html'">Sign Up</button>
+
+    <div class="signup-section">
+        <p>Don't have an account?</p>
+
+        <button type="button"
+                class="signup-btn"
+                onclick="window.location.href='/Library_sign_up.html'">
+            Sign Up
+        </button>
     </div>
 
     <script src="/Library_register.js"></script>

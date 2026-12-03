@@ -134,4 +134,21 @@ document.getElementById("GenresBtn").addEventListener("click", function(){
     displayBooks(visibleBooks);
 });
 
+async function logout() {
+    try {
+        const response = await fetch("/api/logout", {
+            method: "POST"
+        });
+
+        if (response.ok) {
+            window.location.href = "/login";
+        } else {
+            alert("Logout failed.");
+        }
+    } catch (error) {
+        console.error("Logout error:", error);
+        alert("Unable to log out.");
+    }
+}
+
 loadBooks();

@@ -134,7 +134,7 @@ In the same terminal, run:
     **python App.py**
 
 Open the following address in your browser:
-    http://127.0.0.1:5000
+    http://127.0.0.1:5000/login
 
 Both Flask and Ollama must be running to use the AI assistant.
 

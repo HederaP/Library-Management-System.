@@ -1,3 +1,4 @@
+#Import necessary libraries and modules
 import ollama
 import json
 
@@ -15,6 +16,7 @@ from database_setup import (
     ReadingList
 )
 
+#Defining the AI model and available database columns.
 MODEL = "qwen2.5:3b"
 
 BOOK_COLUMNS = {
@@ -27,7 +29,7 @@ BOOK_COLUMNS = {
     "Stock": Book.Stock
 }
 
-#Adding a Pydantic model to validate the output of the AI model
+#Adding a Pydantic model to validate the AI-generated query structure.
 class LibraryQuery(BaseModel):
 
     operation: Literal[
@@ -64,6 +66,7 @@ class LibraryQuery(BaseModel):
         max_length=200
     )
 
+#System prompt: Gives instructions and examples to the AI.
 SYSTEM_PROMPT = """
 You are an AI assistant for a Library Management System.
 
@@ -148,7 +151,7 @@ Response:
 }
 """
 
-#Query translation function
+#Query translation function where converts natural language into structured instructions.
 def translate_question(question):
 
     response = ollama.chat(
@@ -441,6 +444,8 @@ def execute_query(query, db, account=None):
             "results": []
         }
 
+#Connect translation, validation and execution.
+
 def process_question(question, db, account=None):
 
     try:
@@ -461,7 +466,8 @@ def process_question(question, db, account=None):
             "answer": "Unable to generate a valid query.",
             "results": []
         }
-    
+
+#Test from terminal.    
 if __name__ == "__main__":
 
     question = input("Ask the library assistant: ")

@@ -4,13 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sign Up Form</title>
+
+    <link rel="stylesheet" href="/Library_register.css">
 </head>
 
 <body>
     <h2>Sign Up Form</h2>
     <form id="signupForm" method ="post" action="/api/register">
-        <div>
-            <img src="image.png" alt="Avatar">
+        <div class="imgcontainer">
+            <img src="/Images/image.png"
+                alt="Library Logo"
+                class="avatar">
         </div>
 
     <div>
@@ -44,6 +48,17 @@
             <span>Forgot <a href="#">password?</a></span>
     </div>
     </form>
+
+    <div class="signup-section">
+        <p>Already have an account?</p>
+
+        <button type="button"
+                class="signup-btn"
+                onclick="window.location.href='/login'">
+            Log in
+        </button>
+    </div>
+
     <script src="/Library_sign_up.js"></script>
 </body>
 </html>

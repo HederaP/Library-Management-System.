@@ -1,3 +1,5 @@
+#Imports
+
 from flask import Flask, jsonify, request, session, send_from_directory, redirect
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func
@@ -14,12 +16,16 @@ from sqlalchemy.exc import SQLAlchemyError
 
 import os
 
+#Application configuration
+
 app = Flask(__name__)
 app.secret_key = os.environ["SECRET_KEY"]
 
+#==========================================================
+#Authentication helpers.
+#========================================================   
 
-#Create a function that identifies the logged in customers
-
+#Get the current logged-in customer
 def get_current_customer(db):
 
     user_id = session.get("user_id")
@@ -34,8 +40,8 @@ def get_current_customer(db):
 
     return db.get(Customer, account.Customer_ID)
 
-#Permission function, Only Admin can see all three.
 
+#Admin required decorator to restrict access to admin users only
 def admin_required():
 
     user_id = session.get("user_id")
@@ -52,8 +58,11 @@ def admin_required():
 
         return account.Is_Admin
 
-#The login endpoint
+#==========================================================
+# AUTHENTICATION ENDPOINTS
+#==========================================================
 
+#Login
 @app.route("/api/login", methods=["POST"])
 def login():
 
@@ -115,7 +124,7 @@ def login():
                 "is_admin": False
             })
 
-#Add the register end point
+#Register.
 @app.route("/api/register", methods =["POST"])
 def register():
     data = request.get_json(silent=True) or request.form
@@ -207,7 +216,7 @@ def register():
             }), 409
 
 
-#The logout endpoint
+#Logout.
 @app.route("/api/logout", methods=["POST"])
 def logout():
 
@@ -215,11 +224,15 @@ def logout():
 
     return jsonify({"message":"Logout, success!"})
 
+#===========================================================
+# PAGE AND STATIC FILES ROUTES
+#=========================================================
+
+#Home.
 @app.route("/")
 def home():
     return "Library Management System API is running!"
 
-#---------
 #The Login page
 @app.route("/login")
 def login_page():
@@ -229,6 +242,22 @@ def login_page():
 @app.route("/Library_register.js")
 def login_script():
     return send_from_directory(app.root_path, "Library_register.js")
+
+# Serve login page stylesheet
+@app.route("/Library_register.css")
+def login_css():
+    return send_from_directory(
+        app.root_path,
+        "Library_register.css"
+    )
+
+# Serve application images
+@app.route("/Images/<path:filename>")
+def image_files(filename):
+    return send_from_directory(
+        "Images",
+        filename
+    )
 
 # Sign-up HTML page
 @app.route("/Library_sign_up.html")
@@ -240,7 +269,8 @@ def signup_page():
 def signup_script():
     return send_from_directory(app.root_path, "Library_sign_up.js")
 
-#Admin dashboard
+
+#Admin dashboard page
 @app.route("/admin")
 def admin_page():
 
@@ -249,12 +279,13 @@ def admin_page():
 
     return send_from_directory("Admin", "Library_Admin.html")
 
-#CSS
+#Admin CSS
 @app.route("/Library_Admin.css")
 def admin_css():
     return send_from_directory("Admin", "Library_Admin.css")
 
 
+#Admin JS
 @app.route("/Library_Admin.js")
 def admin_js():
 
@@ -263,8 +294,8 @@ def admin_js():
 
     return send_from_directory("Admin", "Library_Admin.js")
 
-#Regular dashboard
 
+#Regular dashboard
 @app.route("/dashboard")
 def dashboard_page():
 
@@ -276,6 +307,7 @@ def dashboard_page():
         "Library_dashboard.html"
     )
 
+#Dashboard CSS
 @app.route("/Library_dashboard.css")
 def dashboard_css():
     return send_from_directory(
@@ -283,7 +315,7 @@ def dashboard_css():
         "Library_dashboard.css"
     )
 
-
+#Dashboard JS
 @app.route("/Library_dashboard.js")
 def dashboard_js():
     return send_from_directory(
@@ -291,7 +323,7 @@ def dashboard_js():
         "Library_dashboard.js"
     )
 
-#This part is the My Books page: User going to react to.
+#My Books page
 @app.route("/my-books")
 def my_books_page():
 
@@ -315,6 +347,7 @@ def add_books_page():
         "Add_Books.html"
     )
 
+#My books files
 @app.route("/My_Books/<path:filename>")
 def my_books_files(filename):
 
@@ -323,6 +356,11 @@ def my_books_files(filename):
         filename
     )
 
+#============================================================
+# BOOK MANAGEMENT.
+#===========================================================
+
+#Read books (GET) - Admin and Users
 @app.route("/api/books", methods= ["GET"])
 def get_books():
 
@@ -344,8 +382,8 @@ def get_books():
 
         return jsonify(result)
 
-#Create a book, Admin only (POST)
 
+#Create a book, Admin only (POST)
 @app.route("/api/books", methods =["POST"])
 def create_book():
 
@@ -378,7 +416,6 @@ def create_book():
         stock = data.get("Stock")
 
     #Validate text values
-
         if not all(
             isinstance(value, str) and value.strip()
             for value in [title, author, genre]
@@ -388,7 +425,6 @@ def create_book():
             }), 400
 
     #Validate numerical values
-
         if( 
             type(year) is not int or
             type(price) not in (int, float) or
@@ -404,7 +440,6 @@ def create_book():
             }), 400
 
     #Create the book
-
         new_book = Book(
             Title=title.strip(),
             Author=author.strip(),
@@ -423,7 +458,7 @@ def create_book():
             "Book_ID": new_book.Book_ID
         }), 201
 
-# Update books -PATCH
+# Update books -PATCH (Admin only)
 @app.route("/api/books/<int:book_id>", methods=["PATCH"])
 def update_book(book_id):
 
@@ -511,8 +546,7 @@ def update_book(book_id):
             "message":"Book updated successfully"
         }), 200
 
-#DELETE Books - Admin
-
+#DELETE Books - Admin only
 @app.route("/api/books/<int:book_id>", methods=["DELETE"])
 def delete_book(book_id):
 
@@ -558,6 +592,11 @@ def delete_book(book_id):
             "message": "Book deleted successfully"
         }), 200
 
+#============================================================
+# CUSTOMER MANAGEMENT.
+#===========================================================
+
+#Read customers (GET) - Admin only
 @app.route("/api/customers", methods =["GET"])
 def get_customers():
 
@@ -770,7 +809,6 @@ def delete_customer(customer_id):
             }), 409
 
         # Check personal reading list
-
         existing_reading = db.query(ReadingList).filter_by(
             Customer_ID=customer_id
         ).first()
@@ -810,7 +848,11 @@ def delete_customer(customer_id):
             "message": "Customer deleted successfully"
         }), 200
 
+#============================================================
+#ORDER MANAGEMENT.
+#==========================================================
 
+# Read orders (GET) - Admin only
 @app.route("/api/orders", methods = ["GET"])
 def get_orders():
 
@@ -836,8 +878,7 @@ def get_orders():
         return jsonify(result)
 
 
-#Create Order (POST) - Admin
-
+#Create Order (POST) - Admin only
 @app.route("/api/orders", methods=["POST"])
 def create_order():
 
@@ -922,7 +963,7 @@ def create_order():
             "Order_ID": new_order.Order_ID
         }), 201
 
-# Update an order (PATCH) - Admin 
+# Update an order (PATCH) - Admin only
 @app.route("/api/orders/<int:order_id>", methods=["PATCH"])
 def update_order(order_id):
 
@@ -1056,7 +1097,11 @@ def delete_order(order_id):
             "message": "Order deleted successfully"
         }), 200
 
-#Retrieve users Books:
+#============================================================
+# READING LIST MANAGEMENT.
+#===========================================================
+
+#Read the user's reading list (GET)
 @app.route("/api/my-books", methods=["GET"])
 def get_my_books():
 
@@ -1096,7 +1141,7 @@ def get_my_books():
 
         return jsonify(books)
 
-#Save the selected Books
+#Add the selected books (POST)
 @app.route("/api/my-books", methods=["POST"])
 def add_my_books():
 
@@ -1152,7 +1197,7 @@ def add_my_books():
             "added": added
         }), 201
 
-#Create a patch reading endpoint - reading status
+#Update reading progress (PATCH)
 @app.route("/api/my-books/<int:reading_id>", methods=["PATCH"])
 def update_reading_progress(reading_id):
 
@@ -1187,7 +1232,7 @@ def update_reading_progress(reading_id):
             "Reading_Status": item.Reading_Status
         })
 
-#Deleting records
+#Deleting books (DELETE)
 @app.route("/api/my-books/<int:reading_id>", methods=["DELETE"])
 def delete_my_book(reading_id):
     
@@ -1218,6 +1263,11 @@ def delete_my_book(reading_id):
             "message":"Book removed successfully"
         }), 200
 
+#============================================================
+# NEW ARRIVALS MANAGEMENT.
+#===========================================================
+
+#New Arrivals page
 @app.route("/new-arrivals")
 def new_arrivals_page():
 
@@ -1229,6 +1279,7 @@ def new_arrivals_page():
         "New_Arrivals.html"
     )
 
+#New Arrivals files
 @app.route("/New_Arrivals/<path:filename>")
 def new_arrivals_files(filename):
 
@@ -1237,6 +1288,7 @@ def new_arrivals_files(filename):
         filename
     )
 
+#Get new arrivals.
 @app.route("/api/books/new-arrivals", methods=["GET"])
 def get_new_arrivals():
 
@@ -1275,6 +1327,10 @@ def get_new_arrivals():
             for book in books
         ])
 
+#============================================================
+# AI QUERY ASSISTANT MANAGEMENT.
+#===========================================================
+
 #Ai Assistant static files
 @app.route("/AI_Assistant/<path:filename>")
 def ai_assistant_files(filename):
@@ -1284,7 +1340,7 @@ def ai_assistant_files(filename):
         filename
     )
 
-#AI Query Assistant endpoint
+#AI Query 
 @app.route("/api/ai-query", methods=["POST"])
 def ai_query():
 
@@ -1349,6 +1405,9 @@ def ai_query():
             "results": []
         }), 500
 
+#============================================================
+# APPLICATION ENTRY POINT.
+#===========================================================
   
 if __name__ == "__main__":
     app.run(debug=True)
