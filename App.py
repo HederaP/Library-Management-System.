@@ -356,6 +356,24 @@ def my_books_files(filename):
         filename
     )
 
+# ============================================================
+# GENRE PAGE
+# ============================================================
+
+@app.route("/genres")
+def genres_page():
+    if session.get("user_id") is None:
+        return redirect("/login")
+
+    return send_from_directory(
+        "Genres", "Library_Genres.html"
+    )
+
+
+@app.route("/Genres/<path:filename>")
+def genres_files(filename):
+    return send_from_directory("Genres", filename)
+
 #============================================================
 # BOOK MANAGEMENT.
 #===========================================================

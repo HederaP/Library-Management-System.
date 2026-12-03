@@ -1,0 +1,137 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-color: #EDEEEF;
+    color: #302B2B;
+}
+
+/* Header */
+
+header {
+    background-color: #722F37;
+    color: white;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+header button {
+    background-color: #7D4D4B;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    cursor: pointer;
+}
+
+header button:hover {
+    background-color: #501B26;
+}
+
+/* Main section */
+
+main {
+    padding: 30px;
+}
+
+main > h2,
+main > p {
+    text-align: center;
+}
+
+main h2 {
+    color: #722F37;
+}
+
+/* Genre bubbles */
+
+#genreContainer {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin: 35px 0;
+}
+
+.genre-bubble {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: bold;
+    color: white;
+
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    transition: transform 0.2s, box-shadow 0.2s;
+
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.genre-bubble:hover {
+    transform: scale(1.08);
+}
+
+.genre-bubble.active {
+    border-color: #501B26;
+}
+
+/* Books table */
+
+#booksSection {
+    background-color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-top: 40px;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background-color: #722F37;
+    color: white;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #D9DADB;
+}
+
+tr:nth-child(even) {
+    background-color: #EDEEEF;
+}
+
+tbody tr:hover {
+    background-color: #EBD8D7;
+}
+
+#errorMessage {
+    color: #A34B48;
+}

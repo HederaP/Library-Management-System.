@@ -12,9 +12,6 @@
     <header>
         <h1>Library</h1>
 
-        <button type="button" id="profileBtn">
-            My Profile
-        </button>
         <button type="button" onclick="logout()">
             Log out
         </button>
@@ -32,7 +29,10 @@
                     onclick="window.location.href='/new-arrivals'">
                 New Arrivals
             </button>
-            <button type="button" id="GenresBtn">Genres</button>
+
+            <button type="button" id="genreBtn" onclick="window.location.href='/genres'">
+                Genre
+            </button>
             
             <!--Make the button My Books clickable-->
             <button onclick="window.location.href='/my-books'">

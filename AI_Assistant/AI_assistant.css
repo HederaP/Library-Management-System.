@@ -9,7 +9,7 @@
     border-radius: 50%;
     border: none;
 
-    background-color: #e07ebe;
+    background-color: #722F37;
     color: white;
 
     font-size: 28px;
@@ -26,11 +26,11 @@
 }
 
 .ai_chat_target:hover {
-    background-color: darkviolet;
+    background-color: #501B26;
     transform: scale(1.08);
 }
 
-/* the chat window */
+/* The chat window */
 
 .ai_chat_window {
     position: fixed;
@@ -54,15 +54,16 @@
 
     overflow: hidden;
     z-index: 1001;
-}    
+}
 
 .ai_chat_window[hidden] {
     display: none;
 }
 
 /* Chat Header */
+
 .ai_chat_header {
-    background-color: #e07ebe;
+    background-color: #722F37;
     color: white;
 
     padding: 15px;
@@ -106,7 +107,7 @@
     flex-direction: column;
     gap: 10px;
 
-    background-color: #fcf5fc;
+    background-color: #EDEEEF;
 }
 
 .ai_assistant_message,
@@ -126,13 +127,13 @@
 }
 
 .ai_assistant_message {
-    background-color: #f0d9f0;
-    color: #333;
+    background-color: #EBD8D7;
+    color: #302B2B;
     align-self: flex-start;
 }
 
 .ai_user_message {
-    background-color: #e07ebe;
+    background-color: #7D4D4B;
     color: white;
     align-self: flex-end;
 }
@@ -148,7 +149,7 @@
     box-sizing: border-box;
 
     padding: 12px;
-    border-top: 1px solid #ddd;
+    border-top: 1px solid #D9DADB;
 
     background-color: white;
 }
@@ -158,7 +159,7 @@
     min-width: 0;
 
     padding: 10px;
-    border: 1px solid #ddd;
+    border: 1px solid #D9DADB;
     border-radius: 8px;
 
     outline: none;
@@ -166,11 +167,11 @@
 }
 
 .Form_AI_input input:focus {
-    border-color: #e07ebe;
+    border-color: #722F37;
 }
 
 .Form_AI_input button {
-    background-color: #e07ebe;
+    background-color: #722F37;
     color: white;
 
     border: none;
@@ -181,7 +182,7 @@
 }
 
 .Form_AI_input button:hover {
-    background-color: deeppink;
+    background-color: #501B26;
 }
 
 .Form_AI_input button:disabled {
@@ -200,7 +201,7 @@
     overflow-x: auto;
 
     background-color: white;
-    border: 1px solid #e7bbeb;
+    border: 1px solid #D9DADB;
     border-radius: 10px;
 }
 
@@ -209,11 +210,11 @@
     border-collapse: collapse;
 
     font-size: 12px;
-    color: #333;
+    color: #302B2B;
 }
 
 .ai_results_table th {
-    background-color: #e07ebe;
+    background-color: #722F37;
     color: white;
 
     padding: 10px;
@@ -224,20 +225,19 @@
 .ai_results_table td {
     padding: 10px;
 
-    border-bottom: 1px solid #eadbea;
+    border-bottom: 1px solid #D9DADB;
     text-align: left;
 }
 
 .ai_results_table tr:nth-child(even) {
-    background-color: #fcf5fc;
+    background-color: #EDEEEF;
 }
 
 .ai_results_table tbody tr:hover {
-    background-color: #f0d9f0;
+    background-color: #EBD8D7;
 }
 
 .ai_results_table td,
 .ai_results_table th {
     min-width: 65px;
 }
-

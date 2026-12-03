@@ -6,12 +6,13 @@
 body {
     font-family: Arial, sans-serif;
     margin: 0;
-    background-color: #e7bbeb;
+    background-color: #edeeef;
+    color: #74414f;
 }
 
 /* Header */
 header {
-    background-color: #e07ebe;
+    background-color:#dac7cb;;
     justify-content: space-between;
     align-items: center;
     display: flex;
@@ -26,13 +27,14 @@ header h1 {
 button {
     padding: 10px 20px;
     border: none;
-    background-color: #ef04db2b;
+    background-color:#7D4D4B;
+    color: white;
     cursor: pointer;
     border-radius: 5px;
 }
 
 button:hover {
-    background-color: deeppink;
+    background-color: #501B26;
     color: white;
 }
 
@@ -49,7 +51,9 @@ main {
 #searchBar {
     width: 100%;
     padding: 10px;
-    border: 1px solid #ccc;
+    background-color: #FFFFFF;
+    color: #302B2B;
+    border: 1px solid #D9DADB;
     border-radius: 5px;
 }
 
@@ -101,7 +105,7 @@ nav button {
 
 /* Book title */
 .book h3 {
-    color: #a00893;
+    color: #660b0b;
     font-size: 18px;
     margin-top: 0;
 }
@@ -114,7 +118,7 @@ nav button {
 
 /* Book availability */
 .available {
-    color: rgb(1, 148, 1);
+    color: #52765B;
     font-weight: bold;
 }
 

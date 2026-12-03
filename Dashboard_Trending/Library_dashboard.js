@@ -95,41 +95,18 @@ searchBar.addEventListener("input", function() {
     displayBooks(filteredBooks);
 });
 
-//Organizing books by genre
-document.getElementById("GenresBtn").addEventListener("click", function(){
+// ============================================================
+// TRENDING / MAIN BOOK COLLECTION
+// ============================================================
 
-    selectionTitle.textContent = "Book Genres";
+document.getElementById("trendingBtn").addEventListener("click", function() {
+
+    sectionTitle.textContent = "All Books";
 
     genreList.innerHTML = "";
-    bookList.innerHTML = "";
     searchBar.value = "";
 
     visibleBooks = allBooks;
-
-    const genres = [...new Set(
-        allBooks.map(book => book.Genre).filter(Boolean)
-    )].sort();
-
-    genres.forEach(genre => {
-
-        const button = document.createElement("button");
-
-        button.textContent = genre;
-
-        button.addEventListener("click", function() {
-
-            sectionTitle.textContent = genre + " Books";
-            searchBar.value = "";
-
-            visibleBooks = allBooks.filter(book =>
-                book.Genre === genre
-            );
-
-            displayBooks(visibleBooks);
-        });
-
-        genreList.appendChild(button);
-    });
 
     displayBooks(visibleBooks);
 });

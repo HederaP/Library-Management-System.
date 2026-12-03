@@ -1,11 +1,13 @@
 body {
     font-family: Arial, sans-serif;
     margin: 0;
-    background-color: #e7bbeb;
+    background-color: #EDEEEF;
+    color: #302B2B;
 }
 
 header {
-    background-color: #e07ebe;
+    background-color: #722F37;
+    color: white;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -23,13 +25,14 @@ main {
 button {
     padding: 10px 20px;
     border: none;
-    background-color: #ef04db2b;
+    background-color: #7D4D4B;
+    color: white;
     cursor: pointer;
     border-radius: 5px;
 }
 
 button:hover {
-    background-color: deeppink;
+    background-color: #501B26;
     color: white;
 }
 
@@ -48,7 +51,7 @@ button:hover {
 }
 
 .stat h2 {
-    color: #a00893;
+    color: #722F37;
     font-size: 30px;
 }
 
@@ -73,34 +76,35 @@ button:hover {
 }
 
 .book h3 {
-    color: #a00893;
+    color: #722F37;
 }
 
 .progress-slider {
     width: 100%;
-    accent-color: #a00893;
+    accent-color: #722F37;
     cursor: pointer;
 }
 
 .percentage {
-    color: #a00893;
+    color: #722F37;
     font-size: 24px;
     font-weight: bold;
 }
 
 .not-started {
-    color: gray;
+    color: #777777;
 }
 
 .reading {
-    color: darkorange;
+    color: #A66B32;
 }
 
 .finished {
-    color: green;
+    color: #52765B;
 }
 
-/*The Add Button at the My Books page*/
+/* The Add Button at the My Books page */
+
 .add-books-container {
     display: flex;
     justify-content: flex-end;
@@ -108,7 +112,7 @@ button:hover {
 }
 
 #addBooksBtn {
-    background-color: #a00893;
+    background-color: #722F37;
     color: white;
     font-size: 16px;
     font-weight: bold;
@@ -118,20 +122,20 @@ button:hover {
 }
 
 #addBooksBtn:hover {
-    background-color: deeppink;
+    background-color: #501B26;
 }
 
-.remove-btn{
-    background-color: #850f0d;
+.remove-btn {
+    background-color: #A34B48;
     color: white;
     border: none;
     padding: 10px 20px;
     border-radius: 6px;
-    cursor: ponter;
+    cursor: pointer;
     margin-top: 15px;
     font-weight: bold;
 }
 
 .remove-btn:hover {
-    background-color: #850f0d;
+    background-color: #762D2B;
 }

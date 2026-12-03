@@ -1,11 +1,13 @@
 body {
     font-family: Arial, sans-serif;
     margin: 0;
-    background-color: #e7bbeb;
+    background-color: #EDEEEF;
+    color: #302B2B;
 }
 
 header {
-    background-color: #e07ebe;
+    background-color: #722F37;
+    color: white;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -23,13 +25,14 @@ main {
 button {
     padding: 10px 20px;
     border: none;
-    background-color: #ef04db2b;
+    background-color: #7D4D4B;
+    color: white;
     cursor: pointer;
     border-radius: 5px;
 }
 
 button:hover {
-    background-color: deeppink;
+    background-color: #501B26;
     color: white;
 }
 
@@ -37,7 +40,9 @@ button:hover {
     width: 100%;
     box-sizing: border-box;
     padding: 12px;
-    border: 1px solid #ccc;
+    background-color: white;
+    color: #302B2B;
+    border: 1px solid #D9DADB;
     border-radius: 8px;
 }
 
@@ -48,17 +53,18 @@ button:hover {
     position: sticky;
     top: 0;
     z-index: 10;
-    background-color: #e7bbeb;
+    background-color: #EDEEEF;
     padding: 15px 0;
 }
 
 #getBooksBtn {
-    background-color: #a00893;
+    background-color: #722F37;
     color: white;
     font-weight: bold;
 }
 
 #selectedCount {
+    color: #722F37;
     font-weight: bold;
 }
 
@@ -89,7 +95,7 @@ button:hover {
 }
 
 .book h3 {
-    color: #a00893;
+    color: #722F37;
     margin-top: 0;
 }
 
@@ -101,27 +107,28 @@ button:hover {
 }
 
 .book.selected {
-    border-color: #a00893;
-    background-color: #fff4fc;
+    border-color: #722F37;
+    background-color: #F5E9E8;
 }
 
 .add-btn {
-    background-color: #e07ebe;
+    background-color: #7D4D4B;
+    color: white;
     min-width: 100px;
     font-weight: bold;
 }
 
 .add-btn.selected {
-    background-color: #d4edda;
-    color: green;
+    background-color: #DCE8DE;
+    color: #52765B;
 }
 
 .available {
-    color: green;
+    color: #52765B;
 }
 
 .unavailable {
-    color: red;
+    color: #A34B48;
 }
 
 .price {

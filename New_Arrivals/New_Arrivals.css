@@ -1,11 +1,13 @@
 body {
     font-family: Arial, sans-serif;
     margin: 0;
-    background-color: #e7bbeb;
+    background-color: #EDEEEF;
+    color: #302B2B;
 }
 
 header {
-    background-color: #e07ebe;
+    background-color: #722F37;
+    color: white;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -19,14 +21,15 @@ header h1 {
 button {
     padding: 12px 20px;
     border: none;
-    background-color: #ef04db2b;
+    background-color: #7D4D4B;
+    color: white;
     cursor: pointer;
     border-radius: 7px;
     font-size: 16px;
 }
 
 button:hover {
-    background-color: deeppink;
+    background-color: #501B26;
     color: white;
 }
 
@@ -39,6 +42,7 @@ main {
 }
 
 #bookCount {
+    color: #722F37;
     font-weight: bold;
     margin-bottom: 25px;
 }
@@ -60,7 +64,7 @@ main {
 }
 
 .book-card h3 {
-    color: #b000b0;
+    color: #722F37;
     font-size: 23px;
     margin-top: 20px;
 }
@@ -72,7 +76,7 @@ main {
 
 .new-label {
     display: inline-block;
-    background-color: #e07ebe;
+    background-color: #722F37;
     color: white;
     padding: 6px 12px;
     border-radius: 6px;
@@ -81,7 +85,7 @@ main {
 }
 
 .arrival-date {
-    color: #777;
+    color: #666666;
     font-size: 14px;
 }
 
