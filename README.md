@@ -150,6 +150,24 @@ The application uses several mechanisms to manage access to the database and pro
 7.Read-only database access through the AI assistant.
 8. The application is designed for local development and demonstration.
 
+## Automated Testing
+
+The application includes 24 automated unit and
+integration tests implemented using pytest.
+
+Tests cover authentication, authorization, book
+management, reading list management and AI query
+validation.
+
+Integration tests use isolated temporary SQLite
+databases to protect existing application data.
+
+Run the tests:
+
+    python -m pytest tests -v
+
+Results: 24/24 tests passed.
+
  ### Future Improvements
 
 The project could be further developed by integrating AI-powered book recommendations based on users' reading history and genre preferences, alongside a Library Insights dashboard providing reading and purchasing statistics. Other potential improvements include automated unit and integration testing, more advanced inventory and sales analytics, Docker and Docker Compose integration, deployment to a hosting provider, and improved mobile responsiveness to make the application more accessible across different devices.

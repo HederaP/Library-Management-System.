@@ -2,11 +2,17 @@ from sqlalchemy import create_engine, Column, Integer, String, Float, Date, Fore
 from sqlalchemy.orm import declarative_base, relationship
 from sqlalchemy import Boolean, Date
 from datetime import date
+import os
 
 
 Base = declarative_base()
 
-engine= create_engine("sqlite:///library.db")
+DATABASE_URL = os.environ.get(
+    "DATABASE_URL",
+    "sqlite:///library.db"
+)
+
+engine = create_engine(DATABASE_URL)
 
 class Customer(Base):
     __tablename__ = "customers"

@@ -40,7 +40,10 @@ class LibraryQuery(BaseModel):
         "top_customers",
         "my_books",
         "reading_progress",
+        "recommend_books",
+        "library_insights",
         "unsupported"
+        
     ]
 
     sort_by: Optional[Literal[
@@ -81,6 +84,8 @@ Available operations:
 - top_customers
 - my_books
 - reading_progress
+- recommend_books
+- library_insights
 - unsupported
 
 Available book columns:
@@ -117,6 +122,17 @@ Rules:
   use that number as the limit.
 - If no number is specified, use a default limit of 10.
 - Never invent column names.
+- For personalized book recommendations, use recommend_books.
+- For recommend_books, use sort_by as null.
+- For recommend_books, use a default limit of 5 unless
+  the user specifies another number.
+- For questions about what to read next, use recommend_books.
+- For questions about reading habits, favourite genres,
+  library summaries or reading insights, use library_insights.
+- For library_insights, use sort_by as null.
+- For library_insights, use search_value as null.
+- The system determines whether to return personal or
+  library-wide insights based on the authenticated account.
 
 Examples:
 
@@ -147,6 +163,26 @@ Response:
     "sort_by": null,
     "direction": "desc",
     "limit": 1,
+    "search_value": null
+}
+
+Question: Recommend five books based on my reading history.
+Response:
+{
+    "operation": "recommend_books",
+    "sort_by": null,
+    "direction": "desc",
+    "limit": 5,
+    "search_value": null
+}
+
+Question: Summarize my reading habits.
+Response:
+{
+    "operation": "library_insights",
+    "sort_by": null,
+    "direction": "desc",
+    "limit": 10,
     "search_value": null
 }
 """
@@ -187,6 +223,355 @@ def serialize_book(book):
         "Published_Year": book.Published_Year,
         "Price": float(book.Price),
         "Stock": book.Stock
+    }
+
+# Personalized book recommendation engine.
+def recommend_books(db, account, limit=5):
+
+    # Verify that the account belongs to a customer.
+    if (
+        account is None
+        or account.Is_Admin
+        or account.Customer_ID is None
+    ):
+        return {
+            "answer": "A customer account is required.",
+            "results": []
+        }
+
+    customer_id = account.Customer_ID
+
+    # Retrieve books already in the customer's reading list.
+    existing_books = (
+        select(ReadingList.Book_ID)
+        .where(
+            ReadingList.Customer_ID == customer_id
+        )
+    )
+
+    # Identify the customer's preferred genres.
+    genre_count = func.count(Book.Book_ID)
+
+    genre_statement = (
+        select(
+            Book.Genre,
+            genre_count.label("Total_Books")
+        )
+        .join(
+            ReadingList,
+            Book.Book_ID == ReadingList.Book_ID
+        )
+        .where(
+            ReadingList.Customer_ID == customer_id,
+            Book.Genre.is_not(None),
+            Book.Genre != ""
+        )
+        .group_by(Book.Genre)
+        .order_by(
+            genre_count.desc(),
+            Book.Genre.asc()
+        )
+        .limit(3)
+    )
+
+    preferred_genres = db.execute(
+        genre_statement
+    ).all()
+
+    # Extract the genre names.
+    genres = [
+        row.Genre for row in preferred_genres
+    ]
+
+    # Find available books not already in the reading list.
+    statement = (
+        select(Book)
+        .where(
+            Book.Book_ID.not_in(existing_books),
+            Book.Stock > 0
+        )
+    )
+
+    # Recommend books based on preferred genres.
+    if genres:
+
+        statement = (
+            statement
+            .where(Book.Genre.in_(genres))
+            .order_by(Book.Title.asc())
+            .limit(limit)
+        )
+
+        books = db.scalars(statement).all()
+
+        if books:
+            return {
+                "answer": (
+                    "Based on your reading history, "
+                    "your preferred genres are "
+                    + ", ".join(genres)
+                    + f". Here are {len(books)} "
+                    "recommended books for you."
+                ),
+                "results": [
+                    serialize_book(book)
+                    for book in books
+                ]
+            }
+
+    # Fallback: recommend popular books if there is
+    # no reading history or no matching books.
+    total_sold = func.coalesce(
+        func.sum(Order.Quantity), 0
+    )
+
+    popular_statement = (
+        select(Book)
+        .outerjoin(
+            Order,
+            Book.Book_ID == Order.Book_ID
+        )
+        .where(
+            Book.Book_ID.not_in(existing_books),
+            Book.Stock > 0
+        )
+        .group_by(Book.Book_ID)
+        .order_by(
+            total_sold.desc(),
+            Book.Title.asc()
+        )
+        .limit(limit)
+    )
+
+    books = db.scalars(popular_statement).all()
+
+    return {
+        "answer": (
+            f"Here are {len(books)} popular books "
+            "you might enjoy."
+        ),
+        "results": [
+            serialize_book(book)
+            for book in books
+        ]
+    }
+
+# Generate personalized or library-wide insights.
+def library_insights(db, account):
+
+    if account is None:
+        return {
+            "answer": "Authentication is required.",
+            "results": []
+        }
+
+    # Administrator insights.
+    if account.Is_Admin:
+
+        total_books = db.scalar(
+            select(func.count(Book.Book_ID))
+        ) or 0
+
+        total_customers = db.scalar(
+            select(func.count(Customer.Customer_ID))
+        ) or 0
+
+        total_orders = db.scalar(
+            select(func.count(Order.Order_ID))
+        ) or 0
+
+        total_revenue = db.scalar(
+            select(func.sum(Order.Total_Amount))
+        ) or 0
+
+        # Find the most selected genre in reading lists.
+        genre_count = func.count(ReadingList.Book_ID)
+
+        genre_statement = (
+            select(
+                Book.Genre,
+                genre_count.label("Total")
+            )
+            .join(
+                ReadingList,
+                Book.Book_ID == ReadingList.Book_ID
+            )
+            .where(
+                Book.Genre.is_not(None),
+                Book.Genre != ""
+            )
+            .group_by(Book.Genre)
+            .order_by(
+                genre_count.desc(),
+                Book.Genre.asc()
+            )
+            .limit(1)
+        )
+
+        top_genre = db.execute(
+            genre_statement
+        ).first()
+
+        favourite_genre = (
+            top_genre.Genre
+            if top_genre
+            else "No reading data"
+        )
+
+        return {
+            "answer": (
+                f"The library contains {total_books} "
+                f"book titles and {total_customers} customers. "
+                f"A total of {total_orders} orders have "
+                f"been recorded. The most selected genre "
+                f"in reading lists is {favourite_genre}."
+            ),
+            "results": [
+                {
+                    "Metric": "Total Book Titles",
+                    "Value": total_books
+                },
+                {
+                    "Metric": "Total Customers",
+                    "Value": total_customers
+                },
+                {
+                    "Metric": "Total Orders",
+                    "Value": total_orders
+                },
+                {
+                    "Metric": "Recorded Revenue",
+                    "Value": f"€{float(total_revenue):.2f}"
+                },
+                {
+                    "Metric": "Most Selected Genre",
+                    "Value": favourite_genre
+                }
+            ]
+        }
+
+    # Personal insights for normal users.
+    if account.Customer_ID is None:
+        return {
+            "answer": "A customer account is required.",
+            "results": []
+        }
+
+    customer_id = account.Customer_ID
+
+    statement = (
+        select(
+            Book.Genre,
+            ReadingList.Reading_Progress
+        )
+        .join(
+            ReadingList,
+            Book.Book_ID == ReadingList.Book_ID
+        )
+        .where(
+            ReadingList.Customer_ID == customer_id
+        )
+    )
+
+    rows = db.execute(statement).all()
+
+    if not rows:
+        return {
+            "answer": (
+                "Your reading list is empty. "
+                "Add some books to receive "
+                "personalized reading insights."
+            ),
+            "results": []
+        }
+
+    total_books = len(rows)
+
+    progress = [
+        row.Reading_Progress or 0
+        for row in rows
+    ]
+
+    finished = sum(
+        p == 100 for p in progress
+    )
+
+    reading = sum(
+        0 < p < 100 for p in progress
+    )
+
+    not_started = sum(
+        p == 0 for p in progress
+    )
+
+    average_progress = round(
+        sum(progress) / total_books, 2
+    )
+
+    completion_rate = round(
+        finished / total_books * 100, 2
+    )
+
+    # Calculate genre preferences.
+    genre_counts = {}
+
+    for row in rows:
+
+        genre = row.Genre
+
+        if genre and genre.strip():
+
+            genre = genre.strip()
+
+            genre_counts[genre] = (
+                genre_counts.get(genre, 0) + 1
+            )
+
+    favourite_genre = (
+        max(genre_counts, key=genre_counts.get)
+        if genre_counts
+        else "Unknown"
+    )
+
+    return {
+        "answer": (
+            f"You have {total_books} books in your "
+            f"personal library. Your most selected genre "
+            f"is {favourite_genre}. "
+            f"You have completed {completion_rate}% "
+            f"of your books, and your average reading "
+            f"progress is {average_progress}%."
+        ),
+        "results": [
+            {
+                "Metric": "Total Books",
+                "Value": total_books
+            },
+            {
+                "Metric": "Finished",
+                "Value": finished
+            },
+            {
+                "Metric": "Currently Reading",
+                "Value": reading
+            },
+            {
+                "Metric": "Not Started",
+                "Value": not_started
+            },
+            {
+                "Metric": "Average Reading Progress",
+                "Value": f"{average_progress}%"
+            },
+            {
+                "Metric": "Completion Rate",
+                "Value": f"{completion_rate}%"
+            },
+            {
+                "Metric": "Most Selected Genre",
+                "Value": favourite_genre
+            }
+        ]
     }
 
 #Execute the database queries
@@ -436,6 +821,23 @@ def execute_query(query, db, account=None):
                 }
             ]
         }
+
+    # Personalized book recommendations.
+    elif operation == "recommend_books":
+
+        return recommend_books(
+            db,
+            account,
+            limit
+        )
+
+    # AI library insights.
+    elif operation == "library_insights":
+
+        return library_insights(
+            db,
+            account
+        )
     
     else:
 
