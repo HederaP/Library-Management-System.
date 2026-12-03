@@ -92,32 +92,32 @@ Clone the GitHub repository or download it as a ZIP file.
 
 ##### Install the python libraries
 In the terminal write:
-    **python -m pip install flask sqlalchemy pandas ollama pydantic httpx**
+    python -m pip install flask sqlalchemy pandas ollama pydantic httpx
 
 ##### Set up the AI model
 The application uses Qwen2.5 3B through Ollama.
 
 Download the model:
-    **ollama pull qwen2.5:3b**
+    ollama pull qwen2.5:3b
 
 Make sure Ollama is running. If it is not already running, start it in a separate terminal:
-    **ollama serve**
+    ollama serve
 
 **Note**: Model runs locally, so no paid API subscription or external API key is required
 
 ##### Set up the database
 For a fresh installation, create the database tables:
-    **python database_setup.py**
+    python database_setup.py
 
 Import the datasets:
-    **python importing.py**
+    python importing.py
 
 If using an older version of the database, run the database update script when necessary:
-    **python Update_Database.py**
+    python Update_Database.py
 
 ##### Create an administrator account
 To access the administrator dashboard, create an administrator account by running:
-    **python Create_Admin.py**
+    python Create_Admin.py
 
 Enter the requested credentials in the terminal.
 Regular users can create an account directly through the registration page.
@@ -125,13 +125,13 @@ Regular users can create an account directly through the registration page.
 ##### Generate the secret key
 The Flask application uses a secret key for session management.
 For Windows PowerShell:
-    **$env:SECRET_KEY = (python -c "import secrets; print(secrets.token_hex(32))")** 
+    $env:SECRET_KEY = (python -c "import secrets; print(secrets.token_hex(32))") 
 
 The secret key should not be shared or uploaded to GitHub.
 
 ##### Run the application
 In the same terminal, run:
-    **python App.py**
+    python App.py
 
 Open the following address in your browser:
     http://127.0.0.1:5000/login
