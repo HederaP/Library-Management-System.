@@ -332,7 +332,7 @@ def my_books_page():
 
     return send_from_directory(
         "My_Books",
-        "My_books.html"
+        "My_Books.html"
     )
 
 #The page with the Book adding
@@ -366,7 +366,7 @@ def genres_page():
         return redirect("/login")
 
     return send_from_directory(
-        "Genres", "Library_Genres.html"
+        "Genres", "Library_genres.html"
     )
 
 
