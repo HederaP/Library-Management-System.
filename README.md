@@ -170,5 +170,5 @@ Results: 24/24 tests passed.
 
  ### Future Improvements
 
-The project could be further developed by integrating AI-powered book recommendations based on users' reading history and genre preferences, alongside a Library Insights dashboard providing reading and purchasing statistics. Other potential improvements include automated unit and integration testing, more advanced inventory and sales analytics, Docker and Docker Compose integration, deployment to a hosting provider, and improved mobile responsiveness to make the application more accessible across different devices.
+The project could be further developed by Docker and Docker Compose integration, deployment to a hosting provider, and improved mobile responsiveness to make the application more accessible across different devices.
 
